@@ -1,12 +1,149 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crypto Investment Dashboard</title>
   <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
+  <link rel="preload" href="https://fonts.googleapis.com/css?family=Inter+Tight:100,200,300,400,500,600,700,800,900,100i,200i,300i,400i,500i,600i,700i,800i,900i&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter+Tight:100,200,300,400,500,600,700,800,900,100i,200i,300i,400,500,600,700,800,900i&display=swap"></noscript>
   <link rel="stylesheet" href="../assets/css/styles.min.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      font-size: 17px;
+      --bs-body-font-family: 'Inter Tight', sans-serif;
+      --dashboard-background: #101111;
+      --dashboard-surface: #1c1c1d;
+      --dashboard-surface-raised: #1c1c1d;
+      --dashboard-border: #393a3a;
+      --dashboard-text: #e7edf7;
+      --dashboard-muted: #aab8cf;
+      --dashboard-accent: #78aaff;
+    }
+
+    html,
+    body,
+    .page-wrapper,
+    .body-wrapper {
+      min-height: 100%;
+      background: var(--dashboard-background);
+      color: var(--dashboard-text);
+      font-family: 'Inter Tight', sans-serif;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+    }
+
+    .left-sidebar,
+    .app-header,
+    .card,
+    .dropdown-menu {
+      background-color: var(--dashboard-surface);
+      border-color: var(--dashboard-border);
+    }
+
+    .left-sidebar {
+      border-right: 1px solid var(--dashboard-border);
+    }
+
+    .app-header {
+      border-bottom: 1px solid var(--dashboard-border);
+    }
+
+    .app-header .navbar {
+      background-color: transparent;
+    }
+
+    .card {
+      color: var(--dashboard-text);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    label,
+    .navbar-light .navbar-nav .nav-link,
+    .sidebar-link,
+    .nav-small-cap,
+    .card-title,
+    .text-dark {
+      color: var(--dashboard-text) !important;
+    }
+
+    .text-muted,
+    small {
+      color: var(--dashboard-muted) !important;
+    }
+
+    a {
+      color: var(--dashboard-accent);
+    }
+
+    a:hover,
+    .sidebar-link:hover,
+    .sidebar-link.active {
+      color: #a5c5ff !important;
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link.active,
+    .dropdown-item:hover {
+      background-color: var(--dashboard-surface-raised);
+    }
+
+    .dropdown-item {
+      color: var(--dashboard-text);
+    }
+
+    .dropdown-item:hover {
+      color: var(--dashboard-text);
+    }
+
+    .form-control,
+    .form-select {
+      color: var(--dashboard-text);
+      background-color: var(--dashboard-surface-raised);
+      border-color: var(--dashboard-border);
+    }
+
+    .form-control::placeholder {
+      color: var(--dashboard-muted);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      color: var(--dashboard-text);
+      background-color: var(--dashboard-surface-raised);
+      border-color: var(--dashboard-accent);
+    }
+
+    .btn-primary {
+      color: #101827;
+      background-color: var(--dashboard-accent);
+      border-color: var(--dashboard-accent);
+    }
+
+    .btn-outline-primary {
+      color: var(--dashboard-accent);
+      border-color: var(--dashboard-accent);
+    }
+
+    .alert {
+      color: var(--dashboard-text);
+      background-color: var(--dashboard-surface-raised);
+      border-color: var(--dashboard-border);
+    }
+  </style>
 </head>
 
 <body>

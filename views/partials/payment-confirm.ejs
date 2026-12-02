@@ -1,0 +1,11 @@
+<% if (accountRequestDraft) { %>
+  <%- include('account-request-summary') %>
+  <form method="post" action="/deposit-success" class="text-center">
+    <p class="text-muted mb-3">Confirm only after you have sent the payment. Your request will be sent to an admin for review.</p>
+    <button type="submit" class="col-7 btn btn-primary text-uppercase fw-bold py-2 mx-auto mb-4">
+      Confirm I Sent Payment
+    </button>
+  </form>
+<% } else { %>
+  <p class="text-muted text-center">Start from an investment plan or top-up page to submit a payment request.</p>
+<% } %>

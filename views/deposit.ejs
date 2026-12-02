@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 
 <head>
   <meta charset="utf-8">
@@ -7,6 +7,7 @@
   <title>Crypto Investment Dashboard</title>
   <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
   <link rel="stylesheet" href="../assets/css/styles.min.css" />
+  <%- include('partials/dark-theme-head') %>
 </head>
 
 <body>
@@ -59,30 +60,11 @@
                     <div class="col-xl-10 mt-5">
                       <div class="card rounded">
                         <div class="card-body">
-                          <h5 class="text-success font-weight-bold mb-4"> Deposit request submitted</h5>
-                       
-                          <form>
-                          </form>
-                         
+                          <h5 class="font-weight-bold mb-4">Payment confirmation submitted</h5>
+                          <p class="text-muted"><%= requestMessage %></p>
                             <div class="col-12">
-                              <div >
-                                <img src="/assets/success.gif" alt="" class="d-block mb-4" >
-                                <div class="form-group">
-                                  <input
-                                    type="text"
-                                    spellcheck="false"
-                                    id="address"
-                                    name="address"
-                                    class="form-control"
-                                    value="1HBLLhU1rd39ieM3Y26KbN8WFtM74eYXm5"
-                                    style="opacity: 0; margin-bottom: -4px;"
-                                  />
-                                </div>
-                               
-                                <p class="font-weight-bold text-warning">deposit sometimes may take few minutes  if deposit takes more than 24 hours contact our help support using the chat icon </p>
-                             
+                              <p class="font-weight-bold text-warning">Keep your transaction details available in case an admin needs to verify the payment.</p>
                             </div>
-                          </div>
                         </div>
                         <a href="/dashboard" class=" col-7 btn text-center text-uppercase font-weight-bold text-light bg-success py-2  mx-auto mb-4"> Go back home <i class="ti-arrow-right"></i> </a>
                       </div>

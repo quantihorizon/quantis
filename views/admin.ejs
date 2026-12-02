@@ -1,11 +1,297 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin Dashboard | Quantis</title>
+  <title><%= pageTitle %> | Quantis</title>
   <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
+  <link rel="preload" href="https://fonts.googleapis.com/css?family=Inter+Tight:100,200,300,400,500,600,700,800,900,100i,200i,300i,400i,500i,600i,700i,800i,900i&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter+Tight:100,200,300,400,500,600,700,800,900,100i,200i,300i,400i,500i,600i,700i,800i,900i&display=swap"></noscript>
   <link rel="stylesheet" href="../assets/css/styles.min.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      font-size: 17px;
+      --bs-body-font-family: 'Inter Tight', sans-serif;
+      --admin-background: #101111;
+      --admin-surface: #1c1c1d;
+      --admin-surface-raised: #1c1c1d;
+      --admin-border: #393a3a;
+      --admin-text: #e7edf7;
+      --admin-muted: #aab8cf;
+      --admin-accent: #78aaff;
+    }
+
+    html,
+    body,
+    .page-wrapper,
+    .body-wrapper {
+      min-height: 100%;
+      background: var(--admin-background);
+      color: var(--admin-text);
+      font-family: 'Inter Tight', sans-serif;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+    }
+
+    .left-sidebar,
+    .app-header,
+    .card,
+    .dropdown-menu,
+    .modal-content {
+      background-color: var(--admin-surface);
+      border-color: var(--admin-border);
+    }
+
+    .left-sidebar {
+      border-right: 1px solid var(--admin-border);
+    }
+
+    .app-header {
+      border-bottom: 1px solid var(--admin-border);
+    }
+
+    .app-header .navbar {
+      background-color: transparent;
+    }
+
+    .card,
+    .modal-content {
+      color: var(--admin-text);
+    }
+
+    .modal-header,
+    .modal-footer {
+      border-color: var(--admin-border);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    label,
+    .navbar-light .navbar-nav .nav-link,
+    .sidebar-link,
+    .nav-small-cap,
+    .card-title,
+    .text-dark {
+      color: var(--admin-text) !important;
+    }
+
+    .text-muted,
+    small {
+      color: var(--admin-muted) !important;
+    }
+
+    a {
+      color: var(--admin-accent);
+    }
+
+    a:hover,
+    .sidebar-link:hover,
+    .sidebar-link.active {
+      color: #a5c5ff !important;
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link.active,
+    .dropdown-item:hover {
+      background-color: var(--admin-surface-raised);
+    }
+
+    .dropdown-item {
+      color: var(--admin-text);
+    }
+
+    .dropdown-item:hover {
+      color: var(--admin-text);
+    }
+
+    .table {
+      --bs-table-color: var(--admin-text);
+      --bs-table-bg: transparent;
+      --bs-table-border-color: var(--admin-border);
+      --bs-table-striped-bg: var(--admin-surface-raised);
+      --bs-table-striped-color: var(--admin-text);
+      --bs-table-hover-bg: #2b2c2c;
+      --bs-table-hover-color: var(--admin-text);
+      color: var(--admin-text);
+      border-color: var(--admin-border);
+    }
+
+    .table > :not(caption) > * > * {
+      color: var(--admin-text);
+      background-color: transparent;
+      border-bottom-color: var(--admin-border);
+    }
+
+    .form-control,
+    .form-select {
+      color: var(--admin-text);
+      background-color: var(--admin-surface-raised);
+      border-color: var(--admin-border);
+    }
+
+    .form-control::placeholder {
+      color: var(--admin-muted);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      color: var(--admin-text);
+      background-color: var(--admin-surface-raised);
+      border-color: var(--admin-accent);
+    }
+
+    .btn-primary {
+      color: #101827;
+      background-color: var(--admin-accent);
+      border-color: var(--admin-accent);
+    }
+
+    .btn-outline-primary {
+      color: var(--admin-accent);
+      border-color: var(--admin-accent);
+    }
+
+    .alert {
+      color: var(--admin-text);
+      background-color: var(--admin-surface-raised);
+      border-color: var(--admin-border);
+    }
+
+    .alert-dismissible .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    .admin-action-table .admin-action-form {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 767.98px) {
+      .container-fluid {
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .card-body {
+        padding: 1rem;
+      }
+
+      .table-responsive > .table {
+        min-width: 680px;
+      }
+
+      .table-responsive td.text-break {
+        min-width: 190px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .table-responsive form {
+        min-width: 140px;
+        flex-wrap: wrap;
+      }
+
+      .table-responsive form .btn {
+        flex: 1 1 auto;
+      }
+
+      .table-responsive > .admin-action-table {
+        width: 100%;
+        min-width: 0;
+        margin-bottom: 0;
+      }
+
+      .admin-action-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .admin-action-table tbody {
+        display: block;
+      }
+
+      .admin-action-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.25rem 0.75rem;
+        margin-bottom: 0.75rem;
+        padding: 0.65rem;
+        border: 1px solid var(--admin-border);
+        border-radius: 0.5rem;
+        background-color: var(--admin-surface);
+      }
+
+      .admin-action-table tbody td {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 0.35rem;
+        border: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .admin-action-table tbody td::before {
+        content: attr(data-label);
+        margin-bottom: 0.15rem;
+        color: var(--admin-muted);
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .admin-action-table tbody td.admin-actions {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+
+      .admin-action-table tbody td[colspan] {
+        grid-column: 1 / -1;
+        text-align: center;
+      }
+
+      .admin-action-table tbody td[colspan]::before {
+        content: none;
+      }
+
+      .admin-action-table .admin-action-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        min-width: 0;
+        flex-wrap: initial;
+      }
+
+      .admin-action-table .admin-action-form .btn,
+      .admin-action-table .admin-actions > .btn {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.4rem;
+        white-space: normal;
+      }
+
+      .modal-dialog {
+        margin: 0.5rem;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
@@ -14,7 +300,7 @@
       <div>
         <div class="brand-logo d-flex align-items-center justify-content-between">
           <a href="/admin" class="text-nowrap logo-img">
-            <img src="../assets/images/logos/logo.png" width="140" alt="Quantis" />
+            <img src="../assets/images/logos/logo.png" width="180" alt="Quantis" />
           </a>
           <div class="close-btn d-xl-none d-block sidebartoggler cursor-pointer" id="sidebarCollapse">
             <i class="ti ti-x fs-8"></i>
@@ -27,11 +313,43 @@
               <span class="hide-menu">Administration</span>
             </li>
             <li class="sidebar-item">
-              <a class="sidebar-link" href="/admin" aria-expanded="false">
+              <a class="sidebar-link <%= page === 'overview' ? 'active' : '' %>" href="/admin" aria-expanded="false">
                 <span>
                   <i class="ti ti-layout-dashboard"></i>
                 </span>
                 <span class="hide-menu">Admin Dashboard</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link <%= page === 'members' ? 'active' : '' %>" href="/admin/members" aria-expanded="false">
+                <span>
+                  <i class="ti ti-users"></i>
+                </span>
+                <span class="hide-menu">Member Accounts</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link <%= page === 'withdrawals' ? 'active' : '' %>" href="/admin/withdrawals" aria-expanded="false">
+                <span>
+                  <i class="ti ti-cash"></i>
+                </span>
+                <span class="hide-menu">Withdrawal Requests</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link <%= page === 'account-requests' ? 'active' : '' %>" href="/admin/account-requests" aria-expanded="false">
+                <span>
+                  <i class="ti ti-clipboard-check"></i>
+                </span>
+                <span class="hide-menu">Plan &amp; Top-up Requests</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link <%= page === 'contacts' ? 'active' : '' %>" href="/admin/contacts" aria-expanded="false">
+                <span>
+                  <i class="ti ti-mail"></i>
+                </span>
+                <span class="hide-menu">Contact Submissions</span>
               </a>
             </li>
             <li class="nav-small-cap">
@@ -90,13 +408,164 @@
           <div class="col-md-12 grid-margin">
             <div class="row">
               <div class="col-12 col-xl-8 mb-4 mb-xl-0">
-                <h2 class="font-weight-bold">Welcome Back, <%= user.first_name %></h2>
-                <h6 class="font-weight-normal mb-0">Account overview and administration</h6>
+                <h2 class="font-weight-bold"><%= page === 'overview' ? `Welcome Back, ${user.first_name}` : pageTitle %></h2>
+                <h6 class="font-weight-normal mb-0"><%= pageDescription %></h6>
               </div>
             </div>
           </div>
         </div>
 
+        <% if (page === 'overview') { %>
+        <div class="row mt-4">
+          <div class="col-lg-4 col-md-6">
+            <div class="card">
+              <div class="card-body p-4">
+                <h5 class="card-title mb-1 fw-semibold">Total Member Deposits</h5>
+                <p class="text-dark fs-3 mb-2">Combined deposits across member accounts</p>
+                <h4 class="fw-semibold mb-0"><%= platformTotals.deposits %></h4>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <div class="card">
+              <div class="card-body p-4">
+                <h5 class="card-title mb-1 fw-semibold">Total Member Earnings</h5>
+                <p class="text-dark fs-3 mb-2">Combined earnings across member accounts</p>
+                <h4 class="fw-semibold mb-0"><%= platformTotals.earnings %></h4>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <div class="card">
+              <div class="card-body p-4">
+                <h5 class="card-title mb-1 fw-semibold">Total Member Withdrawals</h5>
+                <p class="text-dark fs-3 mb-2">Combined withdrawals across member accounts</p>
+                <h4 class="fw-semibold mb-0"><%= platformTotals.withdrawals %></h4>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row mt-4">
+          <div class="col-lg-3 col-md-6">
+            <div class="card overflow-hidden">
+              <div class="card-body p-4">
+                <h5 class="card-title mb-1 fw-semibold">Total Accounts</h5>
+                <p class="text-dark fs-3 mb-2">All registered accounts</p>
+                <h4 class="fw-semibold mb-3"><%= totalAccounts.toLocaleString() %></h4>
+                <span class="round-8 bg-primary rounded-circle me-2 d-inline-block"></span>
+                <span class="fs-2 text-dark">Accounts</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="card overflow-hidden">
+              <div class="card-body p-4">
+                <h5 class="card-title mb-1 fw-semibold">Member Accounts</h5>
+                <p class="text-dark fs-3 mb-2">Standard user accounts</p>
+                <h4 class="fw-semibold mb-3"><%= memberAccounts.toLocaleString() %></h4>
+                <span class="round-8 bg-success rounded-circle me-2 d-inline-block"></span>
+                <span class="fs-2 text-dark">Members</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="card overflow-hidden">
+              <div class="card-body p-4">
+                <h5 class="card-title mb-1 fw-semibold">Administrator Accounts</h5>
+                <p class="text-dark fs-3 mb-2">Accounts with admin access</p>
+                <h4 class="fw-semibold mb-3"><%= adminAccounts.toLocaleString() %></h4>
+                <span class="round-8 bg-info rounded-circle me-2 d-inline-block"></span>
+                <span class="fs-2 text-dark">Administrators</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="card overflow-hidden">
+              <div class="card-body p-4">
+                <h5 class="card-title mb-1 fw-semibold">Pending Reviews</h5>
+                <p class="text-dark fs-3 mb-2">
+                  Plans/top-ups: <a href="/admin/account-requests"><%= pendingAccountRequestCount %></a>
+                  · Withdrawals: <a href="/admin/withdrawals"><%= pendingWithdrawalCount %></a>
+                </p>
+                <h4 class="fw-semibold mb-3"><%= (pendingAccountRequestCount + pendingWithdrawalCount).toLocaleString() %></h4>
+                <span class="round-8 bg-warning rounded-circle me-2 d-inline-block"></span>
+                <a class="fs-2" href="/admin/account-requests">Review plan/top-up requests</a>
+                <span class="mx-1">·</span>
+                <a class="fs-2" href="/admin/withdrawals">Review withdrawals</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <% } %>
+
+        <% if (page === 'account-requests') { %>
+        <div class="row mt-4" id="account-requests">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title fw-semibold mb-2">Plan &amp; Top-up Requests</h5>
+                <p class="text-dark">Requests appear after the member confirms payment. Approval adds the amount to total deposits and activates the selected plan for plan requests. It does not send or verify a crypto payment.</p>
+                <div class="table-responsive">
+                  <table class="table table-striped align-middle admin-action-table">
+                    <thead>
+                      <tr>
+                        <th>Requested</th>
+                        <th>Member</th>
+                        <th>Request</th>
+                        <th>Plan</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% if (accountRequests && accountRequests.length) { %>
+                        <% accountRequests.forEach(function(accountRequest) { %>
+                          <tr>
+                            <td data-label="Requested"><%= new Date(accountRequest.createdAt).toLocaleString() %></td>
+                            <td data-label="Member">
+                              <%= accountRequest.user ? `${accountRequest.user.first_name} ${accountRequest.user.last_name}` : 'Deleted user' %>
+                              <br>
+                              <small><%= accountRequest.user ? accountRequest.user.email : '' %></small>
+                            </td>
+                            <td data-label="Request"><%= accountRequest.requestType === 'plan' ? 'Plan' : 'Top-up' %></td>
+                            <td data-label="Plan"><%= accountRequest.plan || '-' %></td>
+                            <td data-label="Amount">$<%= accountRequest.amount.toFixed(2) %></td>
+                            <td data-label="Payment Method"><%= accountRequest.paymentMethod %></td>
+                            <td data-label="Status"><%= accountRequest.status.charAt(0).toUpperCase() + accountRequest.status.slice(1) %></td>
+                            <td class="admin-actions" data-label="Actions">
+                              <% if (accountRequest.status === 'pending') { %>
+                                <form method="post" action="/admin/account-requests/<%= accountRequest._id %>/status"
+                                  class="admin-action-form">
+                                  <button type="submit" name="status" value="approved" class="btn btn-sm btn-success">
+                                    Approve
+                                  </button>
+                                  <button type="submit" name="status" value="declined" class="btn btn-sm btn-danger">
+                                    Decline
+                                  </button>
+                                </form>
+                              <% } else { %>
+                                -
+                              <% } %>
+                            </td>
+                          </tr>
+                        <% }); %>
+                      <% } else { %>
+                        <tr>
+                          <td colspan="8" class="text-center text-muted">No plan or top-up requests yet.</td>
+                        </tr>
+                      <% } %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <% } %>
+
+        <% if (page === 'withdrawals') { %>
         <div class="row mt-4" id="withdrawals">
           <div class="col-12">
             <div class="card">
@@ -104,7 +573,7 @@
                 <h5 class="card-title fw-semibold mb-2">Withdrawal Requests</h5>
                 <p class="text-dark">Approving a request records the decision only; it does not send a crypto payment.</p>
                 <div class="table-responsive">
-                  <table class="table table-striped align-middle">
+                  <table class="table table-striped align-middle admin-action-table">
                     <thead>
                       <tr>
                         <th>Requested</th>
@@ -120,20 +589,20 @@
                       <% if (withdrawals && withdrawals.length) { %>
                         <% withdrawals.forEach(function(withdrawal) { %>
                           <tr>
-                            <td><%= new Date(withdrawal.createdAt).toLocaleString() %></td>
-                            <td>
+                            <td data-label="Requested"><%= new Date(withdrawal.createdAt).toLocaleString() %></td>
+                            <td data-label="User">
                               <%= withdrawal.user ? `${withdrawal.user.first_name} ${withdrawal.user.last_name}` : 'Deleted user' %>
                               <br>
                               <small><%= withdrawal.user ? withdrawal.user.email : '' %></small>
                             </td>
-                            <td>$<%= withdrawal.amount.toFixed(2) %></td>
-                            <td><%= withdrawal.method %></td>
-                            <td class="text-break"><%= withdrawal.walletAddress %></td>
-                            <td><%= withdrawal.status.charAt(0).toUpperCase() + withdrawal.status.slice(1) %></td>
-                            <td>
+                            <td data-label="Amount">$<%= withdrawal.amount.toFixed(2) %></td>
+                            <td data-label="Method / Network"><%= withdrawal.method %></td>
+                            <td class="text-break" data-label="Wallet Address"><%= withdrawal.walletAddress %></td>
+                            <td data-label="Status"><%= withdrawal.status.charAt(0).toUpperCase() + withdrawal.status.slice(1) %></td>
+                            <td class="admin-actions" data-label="Actions">
                               <% if (withdrawal.status === 'pending') { %>
                                 <form method="post" action="/admin/withdrawals/<%= withdrawal._id %>/status"
-                                  class="d-flex gap-2">
+                                  class="admin-action-form">
                                   <button type="submit" name="status" value="approved" class="btn btn-sm btn-success">
                                     Approve
                                   </button>
@@ -159,112 +628,170 @@
             </div>
           </div>
         </div>
+        <% } %>
 
-        <div class="row">
-          <div class="col-lg-4">
-            <div class="card overflow-hidden">
-              <div class="card-body p-4">
-                <h5 class="card-title mb-1 fw-semibold">Total Accounts</h5>
-                <p class="text-dark mb-9 fs-3 mb-0">All registered accounts</p>
-                <div class="row align-items-center">
-                  <div class="col-12">
-                    <h4 class="fw-semibold mb-3"><%= totalAccounts.toLocaleString() %></h4>
-                    <div class="d-flex align-items-center">
-                      <div class="me-4">
-                        <span class="round-8 bg-primary rounded-circle me-2 d-inline-block"></span>
-                        <span class="fs-2 text-dark">Accounts</span>
-                      </div>
+        <% if (page === 'members') { %>
+        <div class="row" id="accounts">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title fw-semibold mb-2">Member Dashboard Overview</h5>
+                <p class="text-dark">Account balances and plan details for all member accounts.</p>
+                <div class="table-responsive">
+                  <table class="table table-striped align-middle admin-action-table">
+                    <thead>
+                      <tr>
+                        <th>Member</th>
+                        <th>Email</th>
+                        <th>Plan</th>
+                        <th>Total Deposit</th>
+                        <th>Total Earnings</th>
+                        <th>Total Withdrawals</th>
+                        <th>Registered</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% if (memberAccountsList && memberAccountsList.length) { %>
+                        <% memberAccountsList.forEach(function(member) { %>
+                          <tr>
+                            <td data-label="Member"><%= member.first_name %> <%= member.last_name %></td>
+                            <td data-label="Email"><a href="mailto:<%= member.email %>"><%= member.email %></a></td>
+                            <td data-label="Plan"><%= member.plantype || 'None' %></td>
+                            <td data-label="Total Deposit">$<%= member.totaldeposit || '0.00' %></td>
+                            <td data-label="Total Earnings">$<%= member.totalearnings || '0.00' %></td>
+                            <td data-label="Total Withdrawals">$<%= member.withdrawals || '0.00' %></td>
+                            <td data-label="Registered"><%= member.date ? new Date(member.date).toLocaleDateString() : '-' %></td>
+                            <td class="admin-actions" data-label="Actions">
+                              <button type="button" class="btn btn-sm btn-outline-primary"
+                                data-bs-toggle="modal" data-bs-target="#editMemberModal"
+                                data-user-id="<%= member._id %>"
+                                data-first-name="<%= member.first_name %>"
+                                data-last-name="<%= member.last_name %>"
+                                data-email="<%= member.email %>"
+                                data-plantype="<%= member.plantype || 'None' %>"
+                                data-totaldeposit="<%= member.totaldeposit || '0.00' %>"
+                                data-totalearnings="<%= member.totalearnings || '0.00' %>"
+                                data-withdrawals="<%= member.withdrawals || '0.00' %>">
+                                Edit
+                              </button>
+                            </td>
+                          </tr>
+                        <% }); %>
+                      <% } else { %>
+                        <tr>
+                          <td colspan="8" class="text-center text-muted">No member accounts yet.</td>
+                        </tr>
+                      <% } %>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="modal fade" id="editMemberModal" tabindex="-1" aria-labelledby="editMemberModalLabel"
+                  aria-hidden="true">
+                  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                    <div class="modal-content">
+                      <form id="editMemberForm" method="post">
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="editMemberModalLabel">Edit Member Details</h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                          <div class="row g-3">
+                            <div class="col-md-6">
+                              <label for="editFirstName" class="form-label">First Name</label>
+                              <input id="editFirstName" name="first_name" class="form-control" maxlength="100" required>
+                            </div>
+                            <div class="col-md-6">
+                              <label for="editLastName" class="form-label">Last Name</label>
+                              <input id="editLastName" name="last_name" class="form-control" maxlength="100" required>
+                            </div>
+                            <div class="col-12">
+                              <label for="editEmail" class="form-label">Email</label>
+                              <input id="editEmail" name="email" type="email" class="form-control" maxlength="254" required>
+                            </div>
+                            <div class="col-md-6">
+                              <label for="editPlanType" class="form-label">Plan Type</label>
+                              <input id="editPlanType" name="plantype" class="form-control" maxlength="80" required>
+                            </div>
+                            <div class="col-md-6">
+                              <label for="editTotalDeposit" class="form-label">Total Deposit ($)</label>
+                              <input id="editTotalDeposit" name="totaldeposit" type="text" inputmode="decimal"
+                                class="form-control" pattern="[0-9]{1,12}([.][0-9]{1,2})?" required>
+                            </div>
+                            <div class="col-md-6">
+                              <label for="editTotalEarnings" class="form-label">Total Earnings ($)</label>
+                              <input id="editTotalEarnings" name="totalearnings" type="text" inputmode="decimal"
+                                class="form-control" pattern="[0-9]{1,12}([.][0-9]{1,2})?" required>
+                            </div>
+                            <div class="col-md-6">
+                              <label for="editWithdrawals" class="form-label">Total Withdrawals ($)</label>
+                              <input id="editWithdrawals" name="withdrawals" type="text" inputmode="decimal"
+                                class="form-control" pattern="[0-9]{1,12}([.][0-9]{1,2})?" required>
+                            </div>
+                          </div>
+                          <p class="text-muted mt-3 mb-0">Amounts must be non-negative and may have up to two decimal places. Passwords and account roles are not editable here.</p>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                          <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </div>
+                      </form>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-
-          <div class="col-lg-4">
-            <div class="card">
-              <div class="card-body">
-                <div class="row align-items-start">
-                  <div class="col-12">
-                    <h4 class="card-title mb-1 fw-semibold">Member Accounts</h4>
-                    <p class="text-dark mb-9 fs-3 mb-0">Standard user accounts</p>
-                    <h4 class="fw-semibold mb-3"><%= memberAccounts.toLocaleString() %></h4>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-lg-4">
-            <div class="card">
-              <div class="card-body">
-                <div class="row align-items-start">
-                  <div class="col-12">
-                    <h5 class="card-title mb-1 fw-semibold">Administrator Accounts</h5>
-                    <p class="text-dark mb-9 fs-3 mb-0">Accounts with admin access</p>
-                    <h4 class="fw-semibold mb-3"><%= adminAccounts.toLocaleString() %></h4>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
+        <% } %>
 
-        <div class="row">
-          <div class="col-lg-8 d-flex align-items-stretch">
-            <div class="card w-100">
+        <% if (page === 'contacts') { %>
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="card" id="contacts">
               <div class="card-body">
                 <div class="d-sm-flex d-block align-items-center justify-content-between mb-4">
                   <div class="mb-3 mb-sm-0">
-                    <h5 class="card-title fw-semibold">Administration</h5>
-                    <p class="text-dark mb-0">Review account totals and manage your admin access.</p>
+                    <h5 class="card-title fw-semibold">Contact Form Submissions</h5>
+                    <p class="text-dark mb-0">Messages submitted by users through the contact form.</p>
                   </div>
                   <a href="/dashboard" class="btn btn-primary">Member Dashboard</a>
                 </div>
-              </div>
-
-              <div class="row mt-4">
-                <div class="col-12">
-                  <div class="card">
-                    <div class="card-body">
-                      <h5 class="card-title fw-semibold mb-3">Contact Form Submissions</h5>
-                      <div class="table-responsive">
-                        <table class="table table-striped align-middle">
-                          <thead>
-                            <tr>
-                              <th>Date</th>
-                              <th>Name</th>
-                              <th>Email</th>
-                              <th>Phone</th>
-                              <th>Message</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <% if (contacts && contacts.length) { %>
-                              <% contacts.forEach(function(contact) { %>
-                                <tr>
-                                  <td><%= new Date(contact.createdAt).toLocaleString() %></td>
-                                  <td><%= contact.name %></td>
-                                  <td><a href="mailto:<%= contact.email %>"><%= contact.email %></a></td>
-                                  <td><%= contact.phone || '-' %></td>
-                                  <td style="min-width: 260px;"><%= contact.message %></td>
-                                </tr>
-                              <% }); %>
-                            <% } else { %>
-                              <tr>
-                                <td colspan="5" class="text-center text-muted">No contact submissions yet.</td>
-                              </tr>
-                            <% } %>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
+                <div class="table-responsive">
+                  <table class="table table-striped align-middle">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Message</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% if (contacts && contacts.length) { %>
+                        <% contacts.forEach(function(contact) { %>
+                          <tr>
+                            <td><%= new Date(contact.createdAt).toLocaleString() %></td>
+                            <td><%= contact.name %></td>
+                            <td><a href="mailto:<%= contact.email %>"><%= contact.email %></a></td>
+                            <td><%= contact.phone || '-' %></td>
+                            <td class="text-break" style="min-width: 260px;"><%= contact.message %></td>
+                          </tr>
+                        <% }); %>
+                      <% } else { %>
+                        <tr>
+                          <td colspan="5" class="text-center text-muted">No contact submissions yet.</td>
+                        </tr>
+                      <% } %>
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
           </div>
         </div>
+        <% } %>
       </div>
     </div>
   </div>
@@ -273,5 +800,22 @@
   <script src="../assets/js/sidebarmenu.js"></script>
   <script src="../assets/js/app.min.js"></script>
   <script src="../assets/libs/simplebar/dist/simplebar.js"></script>
+  <script>
+    const editMemberModal = document.getElementById('editMemberModal');
+    if (editMemberModal) {
+      editMemberModal.addEventListener('show.bs.modal', function(event) {
+        const button = event.relatedTarget;
+        const form = document.getElementById('editMemberForm');
+        form.action = `/admin/users/${encodeURIComponent(button.dataset.userId)}`;
+        document.getElementById('editFirstName').value = button.dataset.firstName;
+        document.getElementById('editLastName').value = button.dataset.lastName;
+        document.getElementById('editEmail').value = button.dataset.email;
+        document.getElementById('editPlanType').value = button.dataset.plantype;
+        document.getElementById('editTotalDeposit').value = button.dataset.totaldeposit;
+        document.getElementById('editTotalEarnings').value = button.dataset.totalearnings;
+        document.getElementById('editWithdrawals').value = button.dataset.withdrawals;
+      });
+    }
+  </script>
 </body>
 </html>

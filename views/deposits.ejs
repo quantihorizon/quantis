@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 
 <head>
   <meta charset="utf-8">
@@ -7,6 +7,7 @@
   <title>Crypto Investment Dashboard</title>
   <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
   <link rel="stylesheet" href="../assets/css/styles.min.css" />
+  <%- include('partials/dark-theme-head') %>
 </head>
 
 <body>
@@ -50,6 +51,7 @@
       </header>
       <!--  Header End -->
       <div class="container-fluid">
+        <%- include('partials/messages') %>
               <div class="row">
                 <div class="col-12 col-xl-8 mb-4 mb-xl-0">
                   <h3 class="font-weight-bold">Deposit Funds</h3>
@@ -103,24 +105,17 @@
             <div class="tab-pane tabs-animation fade active show" id="tab-content-0" role="tabpanel">
                 <div class="main-card mb-3 card">
                     <div class="card-body"><h5 class="card-title">Make a deposit Funds</h5>
-                        <form method="GET" action="/dashboard">
+                        <form method="post" action="/deposit-request">
                             <div class="form-row">
                                 <div class="col-md-6">
-                                    <div class="position-relative form-group text-dark"><label for="Amount" class="">Amount</label><input name="Amount" id="Amount" placeholder="eg: $200" type="number" class="form-control text-dark"></div>
-                                </div>
-                               
-                                <div class="col-md-6">
-                                    <div class="position-relative form-group text-dark"><label for="password" class=""> Password</label><input name="password" id="password" type="password" class="form-control" value=""></div>
+                                    <div class="position-relative form-group text-dark">
+                                      <label for="depositAmount">Top-up amount (USD)</label>
+                                      <input name="amount" id="depositAmount" placeholder="e.g. 200" type="number" class="form-control text-dark" min="0.01" step="0.01" required>
+                                    </div>
                                 </div>
                             </div>
-                            
-                            <br><br>
-                            <!-- Button trigger modal -->
-                            <a type="button" class="btn mr-2 mb-2 btn-primary"  href="/select-coin-19843667164">
-                               Make deposit
-                            </a>
-                        
-                        </div>
+                            <p class="text-muted mt-3">After sending the payment, confirm it to submit your top-up for admin review.</p>
+                            <button type="submit" class="btn btn-primary">Choose payment method</button>
                         </form>
                     </div>
                 </div>

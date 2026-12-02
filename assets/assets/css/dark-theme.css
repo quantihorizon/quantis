@@ -1,0 +1,235 @@
+:root {
+  color-scheme: dark;
+  font-size: 17px;
+  --bs-body-font-family: 'Inter Tight', sans-serif;
+  --bs-body-color: #e7edf7;
+  --bs-body-bg: #101111;
+  --bs-secondary-bg: #1c1c1d;
+  --bs-tertiary-bg: #1c1c1d;
+  --bs-border-color: #393a3a;
+  --account-background: #101111;
+  --account-surface: #1c1c1d;
+  --account-surface-raised: #1c1c1d;
+  --account-border: #393a3a;
+  --account-text: #e7edf7;
+  --account-muted: #aab8cf;
+  --account-accent: #78aaff;
+}
+
+html,
+body,
+.page-wrapper,
+.body-wrapper {
+  min-height: 100%;
+  background-color: var(--account-background) !important;
+  color: var(--account-text);
+  font-family: 'Inter Tight', sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.left-sidebar,
+.app-header,
+.card,
+.main-card,
+.dropdown-menu,
+.modal-content,
+.accordion-item {
+  background-color: var(--account-surface);
+  border-color: var(--account-border);
+  color: var(--account-text);
+}
+
+.left-sidebar {
+  border-right: 1px solid var(--account-border);
+}
+
+.app-header {
+  border-bottom: 1px solid var(--account-border);
+}
+
+.app-header .navbar {
+  background-color: transparent;
+}
+
+.card.bg-light-primary {
+  background-color: var(--account-surface-raised) !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+label,
+th,
+td,
+.navbar-light .navbar-nav .nav-link,
+.sidebar-link,
+.nav-small-cap,
+.card-title,
+.text-dark,
+.text-black,
+.list-group-item,
+.accordion-button {
+  color: var(--account-text) !important;
+}
+
+.text-muted,
+.text-secondary,
+small {
+  color: var(--account-muted) !important;
+}
+
+a {
+  color: var(--account-accent);
+}
+
+a:hover,
+.sidebar-link:hover,
+.sidebar-link.active {
+  color: #a5c5ff !important;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active,
+.dropdown-item:hover {
+  background-color: var(--account-surface-raised);
+}
+
+.dropdown-item {
+  color: var(--account-text);
+}
+
+.dropdown-item:hover {
+  color: var(--account-text);
+}
+
+.dropdown-menu,
+.modal-content,
+.accordion-item,
+.list-group-item {
+  border-color: var(--account-border);
+}
+
+.list-group-item {
+  background-color: var(--account-surface-raised);
+}
+
+.table {
+  --bs-table-color: var(--account-text);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--account-border);
+  --bs-table-striped-bg: var(--account-surface-raised);
+  --bs-table-striped-color: var(--account-text);
+  --bs-table-hover-bg: #2b2c2c;
+  --bs-table-hover-color: var(--account-text);
+  color: var(--account-text) !important;
+  border-color: var(--account-border);
+}
+
+.table > :not(caption) > * > * {
+  color: var(--account-text) !important;
+  border-bottom-color: var(--account-border);
+}
+
+.form-control,
+.form-select {
+  color: var(--account-text);
+  background-color: var(--account-surface-raised);
+  border-color: var(--account-border);
+}
+
+.form-control::placeholder {
+  color: var(--account-muted);
+}
+
+.form-control:focus,
+.form-select:focus {
+  color: var(--account-text);
+  background-color: var(--account-surface-raised);
+  border-color: var(--account-accent);
+}
+
+.form-check-input {
+  background-color: var(--account-surface-raised);
+  border-color: var(--account-border);
+}
+
+.btn-primary {
+  color: #101827;
+  background-color: var(--account-accent);
+  border-color: var(--account-accent);
+}
+
+.btn-outline-primary {
+  color: var(--account-accent);
+  border-color: var(--account-accent);
+}
+
+.btn-outline-secondary {
+  color: var(--account-muted);
+  border-color: var(--account-border);
+}
+
+.alert {
+  color: var(--account-text);
+  background-color: var(--account-surface-raised);
+  border-color: var(--account-border);
+}
+
+.alert-dismissible .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.alert-warning {
+  color: #ffe0a3 !important;
+  background-color: #3a2d17;
+  border-color: #7a5925;
+}
+
+.alert-danger {
+  color: #ffc7c7 !important;
+  background-color: #3b2028;
+  border-color: #71343f;
+}
+
+.alert-success {
+  color: #b8f5d0 !important;
+  background-color: #183629;
+  border-color: #2d6547;
+}
+
+.alert-info {
+  color: #b8e3ff !important;
+  background-color: #183043;
+  border-color: #315d7a;
+}
+
+.badge.bg-warning {
+  color: #ffe0a3 !important;
+  background-color: #72521d !important;
+}
+
+.bg-white,
+.bg-light,
+.bg-body,
+.bg-body-tertiary {
+  background-color: var(--account-surface-raised) !important;
+}
+
+hr {
+  border-color: var(--account-border);
+}
+
+.body-wrapper [style*="color: black"],
+.body-wrapper [style*="color:black"] {
+  color: var(--account-text) !important;
+}

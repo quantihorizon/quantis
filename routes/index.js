@@ -1,11 +1,189 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const { ensureAuthenticated, ensureAdmin, forwardAuthenticated } = require('../config/auth');
 const User = require('../models/User');
+const AccountRequest = require('../models/AccountRequest');
 const Withdrawal = require('../models/Withdrawal');
 const Contact = require('../models/Contact');
 const geoip = require('geoip-lite');
 const { getCountries, getCountryCallingCode } = require('libphonenumber-js');
+
+const planTiers = {
+  'Starter Horizon': { min: 70, max: 999 },
+  'Growth Horizon': { min: 1000, max: 4999 },
+  'Advanced Horizon': { min: 5000, max: 19999 },
+  'Executive Horizon': { min: 20000, max: 49999 },
+  'Quantis Apex': { min: 50000, max: Infinity },
+  'VIP Monthly': { min: 149.99, max: 149.99 },
+  'VIP Yearly': { min: 989.99, max: 989.99 },
+  'VIP Lifetime': { min: 1589.99, max: 1589.99 }
+};
+
+const supportedPaymentMethods = [
+  'Bitcoin (BTC)',
+  'Ethereum (ETH)',
+  'Solana (SOL)',
+  'USDT (ERC20)',
+  'USDT (TRC20)',
+  'USDT (BEP20)'
+];
+
+function normalizeRequestAmount(value) {
+  const amount = String(value || '').trim();
+  if (!/^\d{1,12}(?:\.\d{1,2})?$/.test(amount)) {
+    return null;
+  }
+  const [whole, fraction = ''] = amount.split('.');
+  return `${whole}.${fraction.padEnd(2, '0')}`;
+}
+
+function ensureMember(req, res, next) {
+  if (req.user && req.user.accountType !== 'admin') {
+    return next();
+  }
+  return res.status(403).send('Forbidden');
+}
+
+function renderPaymentPage(view, paymentMethod) {
+  return (req, res) => {
+    if (req.session.accountRequestDraft) {
+      req.session.accountRequestDraft.paymentMethod = paymentMethod;
+    }
+    return res.render(view, {
+      user: req.user,
+      accountRequestDraft: req.session.accountRequestDraft || null
+    });
+  };
+}
+
+function formatCurrencyAmount(value) {
+  const amount = value == null ? '0' : value.toString();
+  const [whole, fraction = ''] = amount.split('.');
+  const isNegative = whole.startsWith('-');
+  const digits = isNegative ? whole.slice(1) : whole;
+
+  if (!/^\d+$/.test(digits) || !/^\d*$/.test(fraction)) {
+    throw new Error('Platform balance aggregation returned an invalid currency value.');
+  }
+
+  const groupedWhole = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const formattedFraction = fraction.padEnd(2, '0').slice(0, 2);
+  return `${isNegative ? '-' : ''}$${groupedWhole}.${formattedFraction}`;
+}
+
+const adminPages = {
+  overview: {
+    title: 'Admin Dashboard',
+    description: 'Account overview and pending work.'
+  },
+  members: {
+    title: 'Member Accounts',
+    description: 'Review member dashboard details and update account information.'
+  },
+  'account-requests': {
+    title: 'Plan & Top-up Requests',
+    description: 'Review member-submitted plan and top-up requests.'
+  },
+  withdrawals: {
+    title: 'Withdrawal Requests',
+    description: 'Review withdrawal requests and record decisions.'
+  },
+  contacts: {
+    title: 'Contact Submissions',
+    description: 'Review messages submitted through the contact form.'
+  }
+};
+
+async function renderAdminPage(req, res, next, page) {
+  try {
+    const [totalAccounts, adminAccounts, memberAccounts, pendingWithdrawalCount, pendingAccountRequestCount, platformBalanceResults] =
+      await Promise.all([
+        User.countDocuments().exec(),
+        User.countDocuments({ accountType: 'admin' }).exec(),
+        User.countDocuments({
+          $or: [{ accountType: 'user' }, { accountType: { $exists: false } }]
+        }).exec(),
+        Withdrawal.countDocuments({ status: 'pending' }).exec(),
+        AccountRequest.countDocuments({ status: 'pending' }).exec(),
+        page === 'overview'
+          ? User.aggregate([
+              {
+                $match: {
+                  $or: [{ accountType: 'user' }, { accountType: { $exists: false } }]
+                }
+              },
+              {
+                $project: {
+                  depositAmount: { $toDecimal: { $ifNull: ['$totaldeposit', '0'] } },
+                  earningsAmount: { $toDecimal: { $ifNull: ['$totalearnings', '0'] } },
+                  withdrawalsAmount: { $toDecimal: { $ifNull: ['$withdrawals', '0'] } }
+                }
+              },
+              {
+                $group: {
+                  _id: null,
+                  totalDeposits: { $sum: '$depositAmount' },
+                  totalEarnings: { $sum: '$earningsAmount' },
+                  totalWithdrawals: { $sum: '$withdrawalsAmount' }
+                }
+              }
+            ]).exec()
+          : Promise.resolve([])
+      ]);
+    const platformBalance = platformBalanceResults[0] || {};
+
+    const [memberAccountsList, contacts, withdrawals, accountRequests] = await Promise.all([
+      page === 'members'
+        ? User.find({
+            $or: [{ accountType: 'user' }, { accountType: { $exists: false } }]
+          })
+            .select('first_name last_name email totaldeposit totalearnings withdrawals plantype date')
+            .sort({ date: -1 })
+            .exec()
+        : Promise.resolve([]),
+      page === 'contacts'
+        ? Contact.find().sort({ createdAt: -1 }).limit(100).exec()
+        : Promise.resolve([]),
+      page === 'withdrawals'
+        ? Withdrawal.find()
+            .populate('user', 'first_name last_name email')
+            .sort({ createdAt: -1 })
+            .exec()
+        : Promise.resolve([]),
+      page === 'account-requests'
+        ? AccountRequest.find()
+            .populate('user', 'first_name last_name email')
+            .sort({ createdAt: -1 })
+            .exec()
+        : Promise.resolve([])
+    ]);
+
+    return res.render('admin', {
+      layout: false,
+      user: req.user,
+      page,
+      pageTitle: adminPages[page].title,
+      pageDescription: adminPages[page].description,
+      totalAccounts,
+      adminAccounts,
+      memberAccounts,
+      pendingWithdrawalCount,
+      pendingAccountRequestCount,
+      platformTotals: {
+        deposits: formatCurrencyAmount(platformBalance.totalDeposits),
+        earnings: formatCurrencyAmount(platformBalance.totalEarnings),
+        withdrawals: formatCurrencyAmount(platformBalance.totalWithdrawals)
+      },
+      memberAccountsList,
+      contacts,
+      withdrawals,
+      accountRequests
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
 
 const phoneCountries = getCountries()
   .map(country => ({
@@ -92,30 +270,158 @@ router.get('/dashboard', ensureAuthenticated, (req, res) =>
     user: req.user
   })
 );
-router.get('/admin', ensureAuthenticated, ensureAdmin, async (req, res, next) => {
+router.get('/admin', ensureAuthenticated, ensureAdmin, (req, res, next) =>
+  renderAdminPage(req, res, next, 'overview')
+);
+router.get('/admin/:page', ensureAuthenticated, ensureAdmin, (req, res, next) => {
+  const page = String(req.params.page || '');
+  if (!Object.prototype.hasOwnProperty.call(adminPages, page)) {
+    return res.status(404).send('Admin page not found.');
+  }
+  return renderAdminPage(req, res, next, page);
+});
+router.post('/admin/account-requests/:requestId/status', ensureAuthenticated, ensureAdmin, async (req, res, next) => {
   try {
-    const [totalAccounts, adminAccounts, memberAccounts, contacts, withdrawals] = await Promise.all([
-      User.countDocuments().exec(),
-      User.countDocuments({ accountType: 'admin' }).exec(),
-      User.countDocuments({
-        $or: [{ accountType: 'user' }, { accountType: { $exists: false } }]
-      }).exec(),
-      Contact.find().sort({ createdAt: -1 }).limit(100).exec(),
-      Withdrawal.find()
-        .populate('user', 'first_name last_name email')
-        .sort({ createdAt: -1 })
-        .exec()
-    ]);
+    const requestId = String(req.params.requestId || '');
+    const status = String(req.body.status || '');
+    if (!/^[a-f\d]{24}$/i.test(requestId)) {
+      req.flash('error_msg', 'Account request not found.');
+      return res.redirect('/admin/account-requests');
+    }
+    if (!['approved', 'declined'].includes(status)) {
+      req.flash('error_msg', 'Choose approve or decline for the account request.');
+      return res.redirect('/admin/account-requests');
+    }
 
-    res.render('admin', {
-      layout: false,
-      user: req.user,
-      totalAccounts,
-      adminAccounts,
-      memberAccounts,
-      contacts,
-      withdrawals
+    let session;
+    let reviewedRequest;
+    try {
+      session = await mongoose.startSession();
+      await session.withTransaction(async () => {
+        reviewedRequest = await AccountRequest.findOneAndUpdate(
+          { _id: requestId, status: 'pending' },
+          {
+            $set: {
+              status,
+              reviewedAt: new Date(),
+              reviewedBy: req.user._id
+            }
+          },
+          { new: true, runValidators: true, session }
+        ).exec();
+
+        if (!reviewedRequest || status === 'declined') {
+          return;
+        }
+
+        const member = await User.findById(reviewedRequest.user).session(session).exec();
+        if (!member) {
+          throw new Error('Cannot approve an account request for a missing member.');
+        }
+
+        const currentDeposit = Number(member.totaldeposit || '0');
+        const updatedDeposit = currentDeposit + reviewedRequest.amount;
+        if (!Number.isFinite(currentDeposit) || currentDeposit < 0 || !Number.isFinite(updatedDeposit)) {
+          throw new Error('Cannot approve an account request because the member deposit total is invalid.');
+        }
+
+        member.totaldeposit = updatedDeposit.toFixed(2);
+        if (reviewedRequest.requestType === 'plan') {
+          if (!reviewedRequest.plan) {
+            throw new Error('Cannot approve a plan request without a selected plan.');
+          }
+          member.plantype = reviewedRequest.plan;
+        }
+        await member.save({ session });
+      });
+    } finally {
+      if (session) {
+        await session.endSession();
+      }
+    }
+
+    if (!reviewedRequest) {
+      req.flash('error_msg', 'Account request not found or already reviewed.');
+      return res.redirect('/admin/account-requests');
+    }
+
+    const message = status === 'approved'
+      ? reviewedRequest.requestType === 'plan'
+        ? `${reviewedRequest.plan} approved; $${reviewedRequest.amount.toFixed(2)} added to total deposits and the plan is now active.`
+        : `Top-up approved; $${reviewedRequest.amount.toFixed(2)} added to total deposits.`
+      : 'Account request declined; the member account was not changed.';
+    req.flash('success_msg', message);
+    return res.redirect('/admin/account-requests');
+  } catch (error) {
+    next(error);
+  }
+});
+router.post('/admin/users/:userId', ensureAuthenticated, ensureAdmin, async (req, res, next) => {
+  try {
+    const userId = String(req.params.userId || '');
+    if (!/^[a-f\d]{24}$/i.test(userId)) {
+      req.flash('error_msg', 'Member account not found.');
+      return res.redirect('/admin/members');
+    }
+
+    const firstName = String(req.body.first_name || '').trim();
+    const lastName = String(req.body.last_name || '').trim();
+    const email = String(req.body.email || '').trim();
+    const plantype = String(req.body.plantype || '').trim();
+    const moneyInputs = {
+      totaldeposit: String(req.body.totaldeposit || '').trim(),
+      totalearnings: String(req.body.totalearnings || '').trim(),
+      withdrawals: String(req.body.withdrawals || '').trim()
+    };
+
+    if (
+      !firstName ||
+      firstName.length > 100 ||
+      !lastName ||
+      lastName.length > 100 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      email.length > 254 ||
+      !plantype ||
+      plantype.length > 80 ||
+      Object.values(moneyInputs).some(value => !/^\d{1,12}(?:\.\d{1,2})?$/.test(value))
+    ) {
+      req.flash('error_msg', 'Enter valid member details and non-negative amounts with up to two decimal places.');
+      return res.redirect('/admin/members');
+    }
+
+    const member = await User.findOne({
+      _id: userId,
+      $or: [{ accountType: 'user' }, { accountType: { $exists: false } }]
+    }).exec();
+
+    if (!member) {
+      req.flash('error_msg', 'Member account not found.');
+      return res.redirect('/admin/members');
+    }
+
+    const escapedEmail = email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const existingEmail = await User.findOne({
+      email: { $regex: `^${escapedEmail}$`, $options: 'i' },
+      _id: { $ne: member._id }
+    }).select('_id').exec();
+
+    if (existingEmail) {
+      req.flash('error_msg', 'Another account already uses that email address.');
+      return res.redirect('/admin/members');
+    }
+
+    member.first_name = firstName;
+    member.last_name = lastName;
+    member.email = email;
+    member.plantype = plantype;
+    Object.keys(moneyInputs).forEach(field => {
+      const [whole, fraction = ''] = moneyInputs[field].split('.');
+      member[field] = `${whole}.${fraction.padEnd(2, '0')}`;
     });
+
+    await member.save();
+    req.flash('success_msg', 'Member details updated.');
+    return res.redirect('/admin/members');
   } catch (error) {
     next(error);
   }
@@ -130,11 +436,42 @@ router.get('/invest', ensureAuthenticated, (req, res) =>
     user: req.user
   })
 );
+router.post('/investment-request', ensureAuthenticated, ensureMember, (req, res) => {
+  const plan = String(req.body.plan || '').trim();
+  const amount = normalizeRequestAmount(req.body.amount);
+  const tier = Object.prototype.hasOwnProperty.call(planTiers, plan) ? planTiers[plan] : null;
+
+  if (!tier || !amount || Number(amount) < tier.min || Number(amount) > tier.max) {
+    req.flash('error_msg', 'Choose a plan and enter an amount within its listed price or range.');
+    return res.redirect('/invest#investment-plans');
+  }
+
+  req.session.accountRequestDraft = {
+    requestType: 'plan',
+    plan,
+    amount
+  };
+  return res.redirect('/select-coin-19843667164');
+});
 router.get('/deposit-funds', ensureAuthenticated, (req, res) =>
   res.render('deposits', {
     user: req.user
   })
 );
+router.post('/deposit-request', ensureAuthenticated, ensureMember, (req, res) => {
+  const amount = normalizeRequestAmount(req.body.amount);
+  if (!amount || Number(amount) <= 0) {
+    req.flash('error_msg', 'Enter a valid top-up amount greater than zero.');
+    return res.redirect('/deposit-funds');
+  }
+
+  req.session.accountRequestDraft = {
+    requestType: 'topup',
+    plan: null,
+    amount
+  };
+  return res.redirect('/select-coin-19843667164');
+});
 
 
 router.get('/withdrawal', ensureAuthenticated, (req, res) =>
@@ -198,7 +535,7 @@ router.post('/admin/withdrawals/:withdrawalId/status', ensureAuthenticated, ensu
     const status = String(req.body.status || '');
     if (!['approved', 'declined'].includes(status)) {
       req.flash('error_msg', 'Choose approve or decline for the withdrawal request.');
-      return res.redirect('/admin#withdrawals');
+      return res.redirect('/admin/withdrawals');
     }
 
     const withdrawal = await Withdrawal.findOneAndUpdate(
@@ -215,11 +552,11 @@ router.post('/admin/withdrawals/:withdrawalId/status', ensureAuthenticated, ensu
 
     if (!withdrawal) {
       req.flash('error_msg', 'Withdrawal request not found or already reviewed.');
-      return res.redirect('/admin#withdrawals');
+      return res.redirect('/admin/withdrawals');
     }
 
     req.flash('success_msg', `Withdrawal request ${status}.`);
-    return res.redirect('/admin#withdrawals');
+    return res.redirect('/admin/withdrawals');
   } catch (error) {
     next(error);
   }
@@ -240,11 +577,56 @@ router.get('/help-desk', ensureAuthenticated, (req, res) =>
   })
 );
 
-router.get('/deposit-success', ensureAuthenticated, (req, res) =>
-  res.render('deposit', {
-    user: req.user
-  })
-);
+router.post('/deposit-success', ensureAuthenticated, ensureMember, async (req, res, next) => {
+  try {
+    const draft = req.session.accountRequestDraft;
+    const amount = draft ? normalizeRequestAmount(draft.amount) : null;
+    const isPlanRequest = draft && draft.requestType === 'plan';
+    const tier = isPlanRequest && Object.prototype.hasOwnProperty.call(planTiers, draft.plan)
+      ? planTiers[draft.plan]
+      : null;
+
+    if (
+      !draft ||
+      !['plan', 'topup'].includes(draft.requestType) ||
+      !amount ||
+      Number(amount) <= 0 ||
+      !supportedPaymentMethods.includes(draft.paymentMethod) ||
+      (isPlanRequest && (!tier || Number(amount) < tier.min || Number(amount) > tier.max))
+    ) {
+      req.flash('error_msg', 'Start a valid plan or top-up request before confirming payment.');
+      return res.redirect(draft && draft.requestType === 'plan' ? '/invest#investment-plans' : '/deposit-funds');
+    }
+
+    await AccountRequest.create({
+      user: req.user._id,
+      requestType: draft.requestType,
+      plan: isPlanRequest ? draft.plan : null,
+      amount: Number(amount),
+      paymentMethod: draft.paymentMethod
+    });
+
+    delete req.session.accountRequestDraft;
+    req.flash(
+      'account_request_success',
+      'Payment confirmation received. Your request is pending admin review. If approved, the amount will be added to your total deposits, and plan requests will activate the selected plan.'
+    );
+    return res.redirect('/deposit-success');
+  } catch (error) {
+    next(error);
+  }
+});
+router.get('/deposit-success', ensureAuthenticated, (req, res) => {
+  const [requestMessage] = req.flash('account_request_success');
+  if (!requestMessage) {
+    req.flash('error_msg', 'No recent payment confirmation was found.');
+    return res.redirect('/deposit-funds');
+  }
+  return res.render('deposit', {
+    user: req.user,
+    requestMessage
+  });
+});
 router.get('/bloop', ensureAuthenticated, (req, res) =>
   res.render('complete', {
     user: req.user
@@ -252,45 +634,19 @@ router.get('/bloop', ensureAuthenticated, (req, res) =>
 );
 router.get('/select-coin-19843667164', ensureAuthenticated, (req, res) =>
   res.render('coin', {
-    user: req.user
+    user: req.user,
+    accountRequestDraft: req.session.accountRequestDraft || null
   })
 );
-router.get('/bit-pay', ensureAuthenticated, (req, res) =>
-  res.render('bitpay', {
-    user: req.user
-  })
-);
-router.get('/ether-pay', ensureAuthenticated, (req, res) =>
-  res.render('etherpay', {
-    user: req.user
-  })
-);
-
-router.get('/tron-pay', ensureAuthenticated, (req, res) =>
-  res.render('tronpay', {
-    user: req.user
-  })
-);
-
-router.get('/binance-pay', ensureAuthenticated, (req, res) =>
-  res.render('binance', {
-    user: req.user
-  })
-);
-
-router.get('/sol-pay', ensureAuthenticated, (req, res) =>
-  res.render('solpay', {
-    user: req.user
-  })
-);
+router.get('/bit-pay', ensureAuthenticated, renderPaymentPage('bitpay', 'Bitcoin (BTC)'));
+router.get('/ether-pay', ensureAuthenticated, renderPaymentPage('etherpay', 'Ethereum (ETH)'));
+router.get('/tron-pay', ensureAuthenticated, renderPaymentPage('tronpay', 'USDT (TRC20)'));
+router.get('/binance-pay', ensureAuthenticated, renderPaymentPage('binance', 'USDT (BEP20)'));
+router.get('/sol-pay', ensureAuthenticated, renderPaymentPage('solpay', 'Solana (SOL)'));
 
 
 
-router.get('/usdt-pay', ensureAuthenticated, (req, res) =>
-  res.render('usdt', {
-    user: req.user
-  })
-);
+router.get('/usdt-pay', ensureAuthenticated, renderPaymentPage('usdt', 'USDT (ERC20)'));
 
 
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 
 <head>
   <meta charset="utf-8">
@@ -7,6 +7,7 @@
   <title>Crypto Investment Dashboard</title>
   <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
   <link rel="stylesheet" href="../assets/css/styles.min.css" />
+  <%- include('partials/dark-theme-head') %>
 </head>
 
 <body>
@@ -56,6 +57,7 @@
                   <div class="card-body">
                       <h5 class="card-title">
                       </h5>
+                      <%- include('partials/account-request-summary') %>
                       
                       <a href="/bit-pay" class="mb-2 mr-2 btn btn-lg btn-block" style="background-color: #f7931a; color: white; width: 100%;">Pay with Bitcoin
                       </a>

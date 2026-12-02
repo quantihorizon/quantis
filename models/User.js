@@ -17,10 +17,6 @@ first_name: {
     type: String,
     required: true
   },
-  password2:{
-    type: String,
-    required: true
-  },
   accountType: {
     type: String,
     enum: ['user', 'admin'],

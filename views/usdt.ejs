@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 
 <head>
   <meta charset="utf-8">
@@ -7,6 +7,7 @@
   <title>Crypto Investment Dashboard</title>
   <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
   <link rel="stylesheet" href="../assets/css/styles.min.css" />
+  <%- include('partials/dark-theme-head') %>
 </head>
 
 <body>
@@ -100,7 +101,7 @@
                       </div>
                     </div>
                   </div>
-                  <a href="/deposit-success" class=" col-7 btn text-center text-uppercase font-weight-bold text-light py-2  mx-auto mb-4" style="background-color: #5d87ff; color: white; width: 100%;">Confirm payment</a>
+                  <%- include('partials/payment-confirm') %>
                 </div>
               </div>
             </div>

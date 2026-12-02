@@ -46,7 +46,7 @@ $(function () {
 
 
     grid: {
-      borderColor: "rgba(0,0,0,0.1)",
+      borderColor: "rgba(255,255,255,0.12)",
       strokeDashArray: 3,
       xaxis: {
         lines: {
@@ -83,7 +83,7 @@ $(function () {
     },
 
 
-    tooltip: { theme: "light" },
+    tooltip: { theme: "dark" },
 
     responsive: [
       {

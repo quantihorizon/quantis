@@ -1,0 +1,6 @@
+<% if (accountRequestDraft) { %>
+  <div class="alert alert-info">
+    <strong><%= accountRequestDraft.requestType === 'plan' ? accountRequestDraft.plan : 'Top-up' %></strong>
+    — $<%= Number(accountRequestDraft.amount).toFixed(2) %> USD
+  </div>
+<% } %>

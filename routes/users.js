@@ -14,7 +14,7 @@ router.get('/login', forwardAuthenticated, (req, res) => res.render('login'));
 router.get('/register', forwardAuthenticated, (req, res) => res.render('register'));
 // Register
 router.post('/register', (req, res) => {
-  const { first_name, last_name, email, password, password2,} = req.body;
+  const { first_name, last_name, email, password, password2 } = req.body;
   let errors = [];
 
   if (!first_name || !last_name|| !email || !password || !password2  ) {
@@ -34,9 +34,7 @@ router.post('/register', (req, res) => {
       errors,
       first_name,
       last_name,
-      email,
-      password,
-      password2
+      email
     });
   } else {
     User.findOne({ email: email }).then(user => {
@@ -46,17 +44,14 @@ router.post('/register', (req, res) => {
           errors,
           first_name,
           last_name,
-          email,
-          password,
-          password2,
+          email
         });
       } else {
         const newUser = new User({
           first_name,
           last_name,
           email,
-          password,
-          password2,
+          password
         });
 
         
@@ -88,10 +83,10 @@ router.post('/register', (req, res) => {
               
                 // setup email data with unicode symbols
                 let mailOptions = {
-                    from: '"Bennit from Frtified Benefit" <mail@mail.com>', // sender address
+                    from: '"Quantis Horizon" <info@quantishorizon.com>', // sender address
                     to: email, // list of receivers
-                    subject: 'Your Passport to financial Freedom', // Subject line
-                    text: 'Start Today!', // plain text body
+                    subject: 'Welcome to Quantis Horizon', // Subject line
+                    text: 'Your account has been created. You can now sign in to Quantis Horizon.', // plain text body
                     html: ``
                 };
               

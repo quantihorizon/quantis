@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 
 <head>
   <meta charset="utf-8">
@@ -7,11 +7,12 @@
   <title>Crypto Investment Dashboard</title>
   <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
   <link rel="stylesheet" href="../assets/css/styles.min.css" />
+  <%- include('partials/dark-theme-head') %>
   <style>
     #withdrawalHistoryTable {
-      --bs-table-color: #212529;
-      --bs-table-striped-color: #212529;
-      --bs-table-hover-color: #212529;
+      --bs-table-color: var(--account-text);
+      --bs-table-striped-color: var(--account-text);
+      --bs-table-hover-color: var(--account-text);
     }
   </style>
 </head>

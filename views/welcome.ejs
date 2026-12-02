@@ -21,7 +21,36 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter+Tight:100,200,300,400,500,600,700,800,900,100i,200i,300i,400i,500i,600i,700i,800i,900i&display=swap"></noscript>
   <link rel="preload" as="style" href="assets/mobirise/css/mbr-additional.css?v=K7lR1P"><link rel="stylesheet" href="assets/mobirise/css/mbr-additional.css?v=K7lR1P" type="text/css">
 
-  
+  <style>
+    .cid-vC3LHAMzJt .mobile-inline-image {
+      display: none;
+    }
+
+    @media (max-width: 991px) {
+      .cid-vC3LHAMzJt .row,
+      .cid-vC3LHAMzJt .row-reverse {
+        flex-direction: column;
+      }
+
+      .cid-vC3LHAMzJt .row > .image-wrapper {
+        display: none;
+      }
+
+      .cid-vC3LHAMzJt .mobile-inline-image {
+        display: block;
+        max-width: 42rem;
+        margin: 0 auto 1.5rem;
+        padding: 0.5rem;
+      }
+
+      .cid-vC3LHAMzJt .mobile-inline-image img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+      }
+    }
+  </style>
   
   
 </head>
@@ -170,6 +199,9 @@
                     <h1 class="mbr-section-title mbr-fonts-style mb-4 display-2">
                         <strong>Automated investing saves you time and money</strong>
                     </h1>
+                    <div class="mobile-inline-image">
+                      <img src="assets/images/automated.png" alt="Automated investing">
+                    </div>
                     <p class="mbr-text align-left mbr-fonts-style mb-4 display-7">
                        Whether it’s $100 or $1 million, we handle the work of investing.
 Get a portfolio built and managed for you. Quantis Horizon's proprietary automation handles all the investing, puts your available dividends to work, and uses proven best practices to help grow your money over time.
@@ -178,7 +210,7 @@ Get a portfolio built and managed for you. Quantis Horizon's proprietary automat
                 </div>
             </div>
             <div class="col-12 col-md-12 col-lg-6 image-wrapper">
-                <img class="w-100" src="assets/images/automated.png" alt="Mobirise Website Builder">
+                <img class="w-100" src="assets/images/automated.png" alt="Automated investing">
             </div>
         </div>
         <div class="row row-reverse justify-content-center">
@@ -186,14 +218,17 @@ Get a portfolio built and managed for you. Quantis Horizon's proprietary automat
             <div class="col-12 col-md-12 col-lg">
                 <div class="text-wrapper align-left">
                     <h1 class="mbr-section-title mbr-fonts-style mb-4 display-2"><strong>Invest and earn up to $2,000 on us</strong></h1>
+                    <div class="mobile-inline-image">
+                      <img src="assets/images/free-2k.png" alt="Investment bonus">
+                    </div>
                     <p class="mbr-text align-left mbr-fonts-style mb-4 display-7">
-                       Start investing now and let time do the work. got a head start on your investment ctivate any Quantis Horizon plan and receive bonus credit on top of your deposit scaling up to $2,000 on qualifying allocations.
+                       Start investing now and let time do the work. get a head start on your investment activate any Quantis Horizon plan and receive bonus credit on top of your deposit scaling up to $2,000 on qualifying allocations.
                     </p>
                     <div class="mbr-section-btn align-left mt-3"><a class="btn btn-lg btn-primary display-7" href="/users/register">Get started</a></div>
                 </div>
             </div>
             <div class="col-12 col-md-12 col-lg-6 image-wrapper">
-                <img class="w-100" src="assets/images/free-2k.png" alt="Mobirise Website Builder">
+                <img class="w-100" src="assets/images/free-2k.png" alt="Investment bonus">
             </div>
         </div>
         
@@ -546,6 +581,6 @@ Get a portfolio built and managed for you. Quantis Horizon's proprietary automat
 	
 </section><script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>  <script src="assets/parallax/jarallax.js"></script>  <script src="assets/smoothscroll/smooth-scroll.js"></script>  <script src="assets/ytplayer/index.js"></script>  <script src="assets/dropdown/js/navbar-dropdown.js"></script>  <script src="assets/masonry/masonry.pkgd.min.js"></script>  <script src="assets/imagesloaded/imagesloaded.pkgd.min.js"></script>  <script src="assets/theme/js/script.js"></script>  
   
-  
+  <% include ./partials/chat %>
 </body>
 </html>

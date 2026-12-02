@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 
 <head>
   <meta charset="utf-8">
@@ -7,6 +7,7 @@
   <title>Crypto Investment Dashboard</title>
   <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
   <link rel="stylesheet" href="../assets/css/styles.min.css" />
+  <%- include('partials/dark-theme-head') %>
 </head>
 
 <body>
@@ -74,7 +75,11 @@
                       <hr>
                       <p class="page-title-subheading text-dark" style="font-size: 1.4rem;">Educational content</p>
                       <hr>
-                      <a href="/select-coin-19843667164" class="btn btn-primary text-white" style="font-size: 1.4rem;">Buy  Now</a>
+                      <form method="post" action="/investment-request">
+                        <input type="hidden" name="plan" value="VIP Monthly">
+                        <input type="hidden" name="amount" value="149.99">
+                        <button type="submit" class="btn btn-primary text-white" style="font-size: 1.4rem;">Buy Now</button>
+                      </form>
                   </div>
                   
               </div>
@@ -93,7 +98,11 @@
                       <hr>
                       <p class="page-title-subheading text-dark" style="font-size: 1.4rem;">Premium features</p>
                       <hr>
-                      <a class="btn btn-primary text-white" href="/select-coin-19843667164" style="font-size: 1.4rem;">Buy Now</a>
+                      <form method="post" action="/investment-request">
+                        <input type="hidden" name="plan" value="VIP Yearly">
+                        <input type="hidden" name="amount" value="989.99">
+                        <button type="submit" class="btn btn-primary text-white" style="font-size: 1.4rem;">Buy Now</button>
+                      </form>
                       
                   </div>
                   
@@ -112,7 +121,11 @@
                       <hr>
                       <p class="page-title-subheading text-dark" style="font-size: 1.4rem;">Long term portfolio building</p>
                       <hr>
-                      <a class="btn btn-primary text-white" href="/select-coin-19843667164" style="font-size: 1.4rem;">Buy Now</a>
+                      <form method="post" action="/investment-request">
+                        <input type="hidden" name="plan" value="VIP Lifetime">
+                        <input type="hidden" name="amount" value="1589.99">
+                        <button type="submit" class="btn btn-primary text-white" style="font-size: 1.4rem;">Buy Now</button>
+                      </form>
                       
                   </div>
                   
