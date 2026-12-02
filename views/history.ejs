@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crypto Investment Dashboard</title>
+  <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
+  <link rel="stylesheet" href="../assets/css/styles.min.css" />
+  <style>
+    #withdrawalHistoryTable {
+      --bs-table-color: #212529;
+      --bs-table-striped-color: #212529;
+      --bs-table-hover-color: #212529;
+    }
+  </style>
+</head>
+
+<body>
+  <!--  Body Wrapper -->
+  <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+    data-sidebar-position="fixed" data-header-position="fixed">
+    <%- include('partials/sidebar') %>
+    <!--  Main wrapper -->
+    <div class="body-wrapper">
+      <!--  Header Start -->
+      <header class="app-header">
+        <nav class="navbar navbar-expand-lg navbar-light">
+          <ul class="navbar-nav">
+            <li class="nav-item d-block d-xl-none">
+              <a class="nav-link sidebartoggler nav-icon-hover" id="headerCollapse" href="javascript:void(0)">
+                <i class="ti ti-menu-2"></i>
+              </a>
+            </li>
+          </ul>
+          <div class="navbar-collapse justify-content-end px-0" id="navbarNav">
+            <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-end">
+              <li class="nav-item dropdown">
+                <a class="nav-link nav-icon-hover" href="javascript:void(0)" id="drop2" data-bs-toggle="dropdown"
+                  aria-expanded="false">
+                  <img src="../assets/images/profile/user.png" alt="" width="35" height="35" class="rounded-circle">
+                </a>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
+                  <div class="message-body">
+                    <a href="/profile" class="d-flex align-items-center gap-2 dropdown-item">
+                      <i class="ti ti-user fs-6"></i>
+                      <p class="mb-0 fs-3 text-dark">My Profile</p>
+                    </a>
+                    
+                    <a href="/users/logout" class="btn btn-outline-primary mx-3 mt-2 d-block">Logout</a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </header>
+      <!--  Header End -->
+      <div class="container-fluid">
+        <%- include('partials/messages') %>
+        <div class="row">
+          <div class="col-md-12 grid-margin">
+            <div class="row">
+              <div class="col-12 col-xl-8 mb-4 mb-xl-0">
+                <h3 class="font-weight-bold text-dark">Withdrawal history</h3>
+                <h6 class="font-weight-normal mb-0 text-dark">Track your withdrawal requests and their review status.</h6>
+              </div>
+           
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-12 grid-margin stretch-card mt-3">
+          <div class="card">
+            <div class="card-body">
+              <h4 class="card-title text-dark">Withdrawal requests</h4>
+              <div class="table-responsive">
+                <table id="withdrawalHistoryTable" class="table table-striped align-middle text-dark">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Amount</th>
+                      <th>Method / Network</th>
+                      <th>Wallet Address</th>
+                      <th>Status</th>
+                      <th>Reviewed</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if (withdrawals && withdrawals.length) { %>
+                      <% withdrawals.forEach(function(withdrawal) { %>
+                        <tr>
+                          <td><%= new Date(withdrawal.createdAt).toLocaleString() %></td>
+                          <td class="fw-semibold">$<%= withdrawal.amount.toFixed(2) %></td>
+                          <td><%= withdrawal.method %></td>
+                          <td class="text-break"><%= withdrawal.walletAddress %></td>
+                          <td>
+                            <span class="badge <%= withdrawal.status === 'approved' ? 'bg-success' : withdrawal.status === 'declined' ? 'bg-danger' : 'bg-warning text-dark' %>">
+                              <%= withdrawal.status.charAt(0).toUpperCase() + withdrawal.status.slice(1) %>
+                            </span>
+                          </td>
+                          <td><%= withdrawal.reviewedAt ? new Date(withdrawal.reviewedAt).toLocaleString() : '-' %></td>
+                        </tr>
+                      <% }); %>
+                    <% } else { %>
+                      <tr>
+                        <td colspan="6" class="text-center text-muted">No withdrawal requests yet.</td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+  <script src="../assets/libs/jquery/dist/jquery.min.js"></script>
+  <script src="../assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/sidebarmenu.js"></script>
+  <script src="../assets/js/app.min.js"></script>
+  <script src="../assets/libs/apexcharts/dist/apexcharts.min.js"></script>
+  <script src="../assets/libs/simplebar/dist/simplebar.js"></script>
+  <script src="../assets/js/dashboard.js"></script>
+  <% include ./partials/chat %>
+</body>
+
+</html>

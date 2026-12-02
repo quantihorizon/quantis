@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crypto Investment Dashboard</title>
+  <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
+  <link rel="stylesheet" href="../assets/css/styles.min.css" />
+</head>
+
+<body>
+  <!--  Body Wrapper -->
+  <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+    data-sidebar-position="fixed" data-header-position="fixed">
+    <%- include('partials/sidebar') %>
+    <!--  Main wrapper -->
+    <div class="body-wrapper">
+      <!--  Header Start -->
+      <header class="app-header">
+        <nav class="navbar navbar-expand-lg navbar-light">
+          <ul class="navbar-nav">
+            <li class="nav-item d-block d-xl-none">
+              <a class="nav-link sidebartoggler nav-icon-hover" id="headerCollapse" href="javascript:void(0)">
+                <i class="ti ti-menu-2"></i>
+              </a>
+            </li>
+          </ul>
+          <div class="navbar-collapse justify-content-end px-0" id="navbarNav">
+            <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-end">
+              <li class="nav-item dropdown">
+                <a class="nav-link nav-icon-hover" href="javascript:void(0)" id="drop2" data-bs-toggle="dropdown"
+                  aria-expanded="false">
+                  <img src="../assets/images/profile/user.png" alt="" width="35" height="35" class="rounded-circle">
+                </a>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
+                  <div class="message-body">
+                    <a href="/profile" class="d-flex align-items-center gap-2 dropdown-item">
+                      <i class="ti ti-user fs-6"></i>
+                      <p class="mb-0 fs-3">My Profile</p>
+                    </a>
+                    
+                    <a href="/users/logout" class="btn btn-outline-primary mx-3 mt-2 d-block">Logout</a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </header>
+      <!--  Header End -->
+      <div class="container-fluid">
+       
+        <div class="row">
+          <div class="col-xl-10 col-lg-11 col-md-12 ml-auto"  >
+            <div class="row align-items-center mb-5">
+              <div class="col-xl-10 mt-5">
+                <div class="card rounded">
+                  <div class="card-body">
+                    <h5 class="text-primary text-info font-weight-bold mb-4">Complete transaction</h5>
+                    <ul class="list-inline py-3">
+                      <li class="list-inline-item mr-4">
+                        <a href="#">
+                          <i class="ti ti-target text-primary"></i>
+                          <span class="h6 text-info">Status: </span><span class="h6 text-primary">Pending</span>
+                        </a>
+                      </li>
+                      
+                      <li class="list-inline-item">
+                        <a href="#">
+                          <i class="ti ti-location text-primary"></i>
+                          <span class="h6 text-info ">Level: </span><span class="h6 text-primary"> Checkout</span>
+                        </a>
+                      </li>
+                    </ul>
+                    <form>
+                      <div class="form-group">
+                          <p class="font-weight-bold text-primary" id="counter">Expires in 720 Secs</p>
+                        <button type="button" class="btn btn-md text-uppercase font-weight-bold text-light bg-primary py-2 mb-5" id="refresh">refresh time</button>
+                      </div>
+                    </form>
+                   
+                      <div class="col-12">
+                        <div >
+                          <img src="/eth.png" alt="" class="d-block mb-4" width="300px"  height="300px">
+                          <div class="form-group">
+                            <input
+                              type="text"
+                              spellcheck="false"
+                              id="address"
+                              name="address"
+                              class="form-control"
+                              value="0x691f85007aAd0ad4dceE2FeB986b3767FEA9DC90"
+                              style="opacity: 0; margin-bottom: -4px;"
+                            />
+                          </div>
+                          <p class="font-weight-bold d-block" style="color: black;" >0x691f85007aAd0ad4dceE2FeB986b3767FEA9DC90</p>
+                          <p class="font-weight-bold text-primary">Transmit Payment to the Ethereum wallet Address above to complete transaction.</p>
+                          <span><button type="button" class="btn text-uppercase font-weight-bold text-light bg-primary py-2 mb-5" id="copy">copy Address</button></span>
+                      </div>
+                    </div>
+                  </div>
+                  <a href="/deposit-success" class=" col-7 btn text-center text-uppercase font-weight-bold text-light py-2  mx-auto mb-4" style="background-color: #5d87ff; color: white; width: 80%;">Confirm payment</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+     
+  <script>
+
+    counter = document.getElementById("counter");
+    var num = 720; 
+    function counting() {
+          if(num === 0){
+            counter.innerText = "";
+        }else{
+            num = num - 1;
+            counter.innerText = " Expires in " + num + " Secs"
+        }
+    }
+    
+    
+    
+    
+    refresh = document.getElementById("refresh");
+    refresh.addEventListener("click", () => {
+        num = 720;
+    })
+       
+    
+    setInterval(counting, 1000);
+        
+    
+    copy = document.getElementById("copy");
+    var copyText = document.getElementById("address");
+    copy.addEventListener("click", () =>
+     {
+        copyText.select();
+        document.execCommand("copy")
+      }
+    
+    )
+    
+    copyText.addEventListener("click", (e)=>{
+        e.preventDefault();
+    })
+    
+    //  show the correct thing when  user tries to withdraw
+    let balance = document.getElementById('balance-amt');
+    let starter = document.getElementById('starter');
+    let starterLow = document.getElementById('staterlow')
+    
+    
+    
+    
+    </script>
+  <script src="../assets/libs/jquery/dist/jquery.min.js"></script>
+  <script src="../assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/sidebarmenu.js"></script>
+  <script src="../assets/js/app.min.js"></script>
+  <script src="../assets/libs/apexcharts/dist/apexcharts.min.js"></script>
+  <script src="../assets/libs/simplebar/dist/simplebar.js"></script>
+  <script src="../assets/js/dashboard.js"></script>
+ 
+</body>
+
+</html>

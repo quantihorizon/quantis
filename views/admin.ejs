@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | Quantis</title>
+  <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
+  <link rel="stylesheet" href="../assets/css/styles.min.css" />
+</head>
+<body>
+  <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+    data-sidebar-position="fixed" data-header-position="fixed">
+    <aside class="left-sidebar">
+      <div>
+        <div class="brand-logo d-flex align-items-center justify-content-between">
+          <a href="/admin" class="text-nowrap logo-img">
+            <img src="../assets/images/logos/logo.png" width="140" alt="Quantis" />
+          </a>
+          <div class="close-btn d-xl-none d-block sidebartoggler cursor-pointer" id="sidebarCollapse">
+            <i class="ti ti-x fs-8"></i>
+          </div>
+        </div>
+        <nav class="sidebar-nav scroll-sidebar" data-simplebar="">
+          <ul id="sidebarnav">
+            <li class="nav-small-cap">
+              <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+              <span class="hide-menu">Administration</span>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link" href="/admin" aria-expanded="false">
+                <span>
+                  <i class="ti ti-layout-dashboard"></i>
+                </span>
+                <span class="hide-menu">Admin Dashboard</span>
+              </a>
+            </li>
+            <li class="nav-small-cap">
+              <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+              <span class="hide-menu">Account</span>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link" href="/dashboard" aria-expanded="false">
+                <span>
+                  <i class="ti ti-user"></i>
+                </span>
+                <span class="hide-menu">Member Dashboard</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="body-wrapper">
+      <header class="app-header">
+        <nav class="navbar navbar-expand-lg navbar-light">
+          <ul class="navbar-nav">
+            <li class="nav-item d-block d-xl-none">
+              <a class="nav-link sidebartoggler nav-icon-hover" id="headerCollapse" href="javascript:void(0)"
+                aria-label="Toggle sidebar">
+                <i class="ti ti-menu-2"></i>
+              </a>
+            </li>
+          </ul>
+          <div class="navbar-collapse justify-content-end px-0" id="navbarNav">
+            <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-end">
+              <li class="nav-item dropdown">
+                <a class="nav-link nav-icon-hover" href="javascript:void(0)" id="drop2" data-bs-toggle="dropdown"
+                  aria-expanded="false">
+                  <img src="../assets/images/profile/user.png" alt="" width="35" height="35" class="rounded-circle">
+                </a>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
+                  <div class="message-body">
+                    <a href="/profile" class="d-flex align-items-center gap-2 dropdown-item">
+                      <i class="ti ti-user fs-6"></i>
+                      <p class="mb-0 fs-3 text-dark"><%= user.first_name %> <%= user.last_name %></p>
+                    </a>
+                    <a href="/users/logout" class="btn btn-outline-primary mx-3 mt-2 d-block">Logout</a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </header>
+
+      <div class="container-fluid">
+        <%- include('partials/messages') %>
+        <div class="row">
+          <div class="col-md-12 grid-margin">
+            <div class="row">
+              <div class="col-12 col-xl-8 mb-4 mb-xl-0">
+                <h2 class="font-weight-bold">Welcome Back, <%= user.first_name %></h2>
+                <h6 class="font-weight-normal mb-0">Account overview and administration</h6>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4" id="withdrawals">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title fw-semibold mb-2">Withdrawal Requests</h5>
+                <p class="text-dark">Approving a request records the decision only; it does not send a crypto payment.</p>
+                <div class="table-responsive">
+                  <table class="table table-striped align-middle">
+                    <thead>
+                      <tr>
+                        <th>Requested</th>
+                        <th>User</th>
+                        <th>Amount</th>
+                        <th>Method / Network</th>
+                        <th>Wallet Address</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% if (withdrawals && withdrawals.length) { %>
+                        <% withdrawals.forEach(function(withdrawal) { %>
+                          <tr>
+                            <td><%= new Date(withdrawal.createdAt).toLocaleString() %></td>
+                            <td>
+                              <%= withdrawal.user ? `${withdrawal.user.first_name} ${withdrawal.user.last_name}` : 'Deleted user' %>
+                              <br>
+                              <small><%= withdrawal.user ? withdrawal.user.email : '' %></small>
+                            </td>
+                            <td>$<%= withdrawal.amount.toFixed(2) %></td>
+                            <td><%= withdrawal.method %></td>
+                            <td class="text-break"><%= withdrawal.walletAddress %></td>
+                            <td><%= withdrawal.status.charAt(0).toUpperCase() + withdrawal.status.slice(1) %></td>
+                            <td>
+                              <% if (withdrawal.status === 'pending') { %>
+                                <form method="post" action="/admin/withdrawals/<%= withdrawal._id %>/status"
+                                  class="d-flex gap-2">
+                                  <button type="submit" name="status" value="approved" class="btn btn-sm btn-success">
+                                    Approve
+                                  </button>
+                                  <button type="submit" name="status" value="declined" class="btn btn-sm btn-danger">
+                                    Decline
+                                  </button>
+                                </form>
+                              <% } else { %>
+                                -
+                              <% } %>
+                            </td>
+                          </tr>
+                        <% }); %>
+                      <% } else { %>
+                        <tr>
+                          <td colspan="7" class="text-center text-muted">No withdrawal requests yet.</td>
+                        </tr>
+                      <% } %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-4">
+            <div class="card overflow-hidden">
+              <div class="card-body p-4">
+                <h5 class="card-title mb-1 fw-semibold">Total Accounts</h5>
+                <p class="text-dark mb-9 fs-3 mb-0">All registered accounts</p>
+                <div class="row align-items-center">
+                  <div class="col-12">
+                    <h4 class="fw-semibold mb-3"><%= totalAccounts.toLocaleString() %></h4>
+                    <div class="d-flex align-items-center">
+                      <div class="me-4">
+                        <span class="round-8 bg-primary rounded-circle me-2 d-inline-block"></span>
+                        <span class="fs-2 text-dark">Accounts</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <div class="row align-items-start">
+                  <div class="col-12">
+                    <h4 class="card-title mb-1 fw-semibold">Member Accounts</h4>
+                    <p class="text-dark mb-9 fs-3 mb-0">Standard user accounts</p>
+                    <h4 class="fw-semibold mb-3"><%= memberAccounts.toLocaleString() %></h4>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <div class="row align-items-start">
+                  <div class="col-12">
+                    <h5 class="card-title mb-1 fw-semibold">Administrator Accounts</h5>
+                    <p class="text-dark mb-9 fs-3 mb-0">Accounts with admin access</p>
+                    <h4 class="fw-semibold mb-3"><%= adminAccounts.toLocaleString() %></h4>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-8 d-flex align-items-stretch">
+            <div class="card w-100">
+              <div class="card-body">
+                <div class="d-sm-flex d-block align-items-center justify-content-between mb-4">
+                  <div class="mb-3 mb-sm-0">
+                    <h5 class="card-title fw-semibold">Administration</h5>
+                    <p class="text-dark mb-0">Review account totals and manage your admin access.</p>
+                  </div>
+                  <a href="/dashboard" class="btn btn-primary">Member Dashboard</a>
+                </div>
+              </div>
+
+              <div class="row mt-4">
+                <div class="col-12">
+                  <div class="card">
+                    <div class="card-body">
+                      <h5 class="card-title fw-semibold mb-3">Contact Form Submissions</h5>
+                      <div class="table-responsive">
+                        <table class="table table-striped align-middle">
+                          <thead>
+                            <tr>
+                              <th>Date</th>
+                              <th>Name</th>
+                              <th>Email</th>
+                              <th>Phone</th>
+                              <th>Message</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <% if (contacts && contacts.length) { %>
+                              <% contacts.forEach(function(contact) { %>
+                                <tr>
+                                  <td><%= new Date(contact.createdAt).toLocaleString() %></td>
+                                  <td><%= contact.name %></td>
+                                  <td><a href="mailto:<%= contact.email %>"><%= contact.email %></a></td>
+                                  <td><%= contact.phone || '-' %></td>
+                                  <td style="min-width: 260px;"><%= contact.message %></td>
+                                </tr>
+                              <% }); %>
+                            <% } else { %>
+                              <tr>
+                                <td colspan="5" class="text-center text-muted">No contact submissions yet.</td>
+                              </tr>
+                            <% } %>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/libs/jquery/dist/jquery.min.js"></script>
+  <script src="../assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/sidebarmenu.js"></script>
+  <script src="../assets/js/app.min.js"></script>
+  <script src="../assets/libs/simplebar/dist/simplebar.js"></script>
+</body>
+</html>

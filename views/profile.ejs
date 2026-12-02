@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crypto Investment Dashboard</title>
+  <link rel="shortcut icon" type="image/png" href="../assets/images/logos/favicon.png" />
+  <link rel="stylesheet" href="../assets/css/styles.min.css" />
+</head>
+
+<body>
+  <!--  Body Wrapper -->
+  <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+    data-sidebar-position="fixed" data-header-position="fixed">
+    <%- include('partials/sidebar') %>
+    <!--  Main wrapper -->
+    <div class="body-wrapper">
+      <!--  Header Start -->
+      <header class="app-header">
+        <nav class="navbar navbar-expand-lg navbar-light">
+          <ul class="navbar-nav">
+            <li class="nav-item d-block d-xl-none">
+              <a class="nav-link sidebartoggler nav-icon-hover" id="headerCollapse" href="javascript:void(0)">
+                <i class="ti ti-menu-2"></i>
+              </a>
+            </li>
+          </ul>
+          <div class="navbar-collapse justify-content-end px-0" id="navbarNav">
+            <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-end">
+              <li class="nav-item dropdown">
+                <a class="nav-link nav-icon-hover" href="javascript:void(0)" id="drop2" data-bs-toggle="dropdown"
+                  aria-expanded="false">
+                  <img src="../assets/images/profile/user.png" alt="" width="35" height="35" class="rounded-circle">
+                </a>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
+                  <div class="message-body">
+                    <a href="/profile" class="d-flex align-items-center gap-2 dropdown-item">
+                      <i class="ti ti-user fs-6"></i>
+                      <p class="mb-0 fs-3 text-dark">My Profile</p>
+                    </a>
+                    
+                    <a href="/users/logout" class="btn btn-outline-primary mx-3 mt-2 d-block">Logout</a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </header>
+      <!--  Header End -->
+      <div class="container-fluid">
+        <!-- Profile Section -->
+        <div id="profile" class="row">
+          <div class="col-lg-12">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title fw-semibold mb-4">Your Profile</h5>
+                <div class="row">
+                  <div class="col-lg-4">
+                    <div class="card">
+                      <div class="card-body text-center">
+                        <img src="../assets/images/profile/user.png" alt="Profile" class="rounded-circle mb-3" width="150" height="150">
+                        <h5 class="card-title"><%= user.first_name + " " + user.last_name%> </h5>
+                        <!-- <p class="text-muted">Member since: <%= user.date %></p> -->
+                        <!-- <div class="d-flex justify-content-center gap-3">
+                          <button class="btn btn-primary">Edit Profile</button>
+                          <button class="btn btn-outline-secondary">Change Photo</button>
+                        </div> -->
+                        <hr>
+                        <div class="text-start">
+                          <h6 class="fw-semibold">Account Verification</h6>
+                          <div class="d-flex justify-content-between mb-2">
+                            <span>Email:</span>
+                            <span class="badge bg-success">Verified</span>
+                          </div>
+                          <!-- <div class="d-flex justify-content-between mb-2">
+                            <span>Phone:</span>
+                            <span class="badge bg-success">Verified</span>
+                          </div> -->
+                          <div class="d-flex justify-content-between">
+                            <span>KYC:</span>
+                            <span class="badge bg-warning">Pending</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-8">
+                    <div class="card">
+                      <div class="card-body">
+                        <h5 class="card-title mb-4">Account Information</h5>
+                        <form>
+                          <div class="row mb-3">
+                            <div class="col-md-6">
+                              <label for="firstName" class="form-label">First Name</label>
+                              <input type="text" class="form-control text-dark" id="firstName" value="<%= user.first_name %>">
+                            </div>
+                            <div class="col-md-6">
+                              <label for="lastName" class="form-label">Last Name</label>
+                              <input type="text" class="form-control text-dark" id="lastName" value="<%= user.last_name %>">
+                            </div>
+                          </div>
+                          <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control text-dark" id="email" value="<%= user.email %>">
+                          </div>
+
+                          <div class="mb-3">
+                            <label for="plantype" class="form-label">Plan Type</label>
+                            <input type="text" class="form-control text-dark"  id="email" value="<%= user.plantype %>">
+                          </div>
+                          <!-- <div class="mb-3">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="phone" value="+1 (555) 123-4567">
+                          </div>
+                          <div class="mb-3">
+                            <label for="country" class="form-label">Country</label>
+                            <select class="form-select" id="country">
+                              <option selected>United States</option>
+                              <option>Canada</option>
+                              <option>United Kingdom</option>
+                              <option>Australia</option>
+                            </select>
+                          </div>
+                          <div class="mb-3">
+                            <label for="address" class="form-label">Address</label>
+                            <input type="text" class="form-control" id="address" value="123 Main St">
+                          </div>
+                          <div class="row mb-3">
+                            <div class="col-md-4">
+                              <label for="city" class="form-label">City</label>
+                              <input type="text" class="form-control" id="city" value="New York">
+                            </div>
+                            <div class="col-md-4">
+                              <label for="state" class="form-label">State</label>
+                              <input type="text" class="form-control" id="state" value="NY">
+                            </div>
+                            <div class="col-md-4">
+                              <label for="zip" class="form-label">ZIP</label>
+                              <input type="text" class="form-control" id="zip" value="10001">
+                            </div>
+                          </div> -->
+                          <!-- <button type="submit" class="btn btn-primary">Update Profile</button> -->
+                        </form>
+                        <!-- <hr class="my-4">
+                        <h5 class="card-title mb-4">Security Settings</h5> -->
+                        <!-- <div class="mb-3">
+                          <label class="form-label">Two-Factor Authentication</label>
+                          <div class="d-flex justify-content-between align-items-center">
+                            <span>Status: <span class="text-danger">Disabled</span></span>
+                            <button class="btn btn-sm btn-outline-primary">Enable 2FA</button>
+                          </div>
+                        </div>
+                        <div class="mb-3">
+                          <button class="btn btn-outline-secondary">Change Password</button>
+                        </div> -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+</div>
+<script src="../assets/libs/jquery/dist/jquery.min.js"></script>
+<script src="../assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/sidebarmenu.js"></script>
+<script src="../assets/js/app.min.js"></script>
+<script src="../assets/libs/apexcharts/dist/apexcharts.min.js"></script>
+<script src="../assets/libs/simplebar/dist/simplebar.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+
+</body>
+
+</html>
