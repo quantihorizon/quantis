@@ -1,0 +1,10 @@
+<div class="payment-wallet-copy d-flex flex-column flex-sm-row align-items-stretch gap-2 mb-2">
+  <textarea class="form-control font-monospace" data-wallet-address readonly rows="2"
+    spellcheck="false" aria-label="Payment wallet address"
+    style="resize: none; overflow-wrap: anywhere; word-break: break-all;"><%= walletAddress %></textarea>
+  <button type="button" class="btn btn-primary text-nowrap" data-copy-wallet-address>
+    <i class="ti ti-copy me-1" aria-hidden="true"></i>Copy address
+  </button>
+</div>
+<p class="small text-muted mb-3" data-wallet-copy-status role="status" aria-live="polite"></p>
+<script src="/assets/js/payment-wallet-copy.js" defer></script>

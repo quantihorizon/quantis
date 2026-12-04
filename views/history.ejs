@@ -9,10 +9,271 @@
   <link rel="stylesheet" href="../assets/css/styles.min.css" />
   <%- include('partials/dark-theme-head') %>
   <style>
-    #withdrawalHistoryTable {
-      --bs-table-color: var(--account-text);
-      --bs-table-striped-color: var(--account-text);
-      --bs-table-hover-color: var(--account-text);
+    .body-wrapper > .container-fluid.withdrawal-history-page {
+      max-width: none;
+    }
+
+    .withdrawal-history-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .withdrawal-history-eyebrow {
+      margin-bottom: 0.35rem;
+      color: var(--account-accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .withdrawal-history-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .withdrawal-history-section {
+      width: 100%;
+    }
+
+    .withdrawal-history-entry {
+      min-width: 0;
+      width: 100%;
+      padding: 1.25rem;
+      border: 1px solid var(--account-border);
+      border-radius: 0.75rem;
+      background: var(--account-surface);
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .withdrawal-history-entry:hover {
+      border-color: var(--account-accent);
+      background: var(--account-surface-raised);
+    }
+
+    .withdrawal-history-entry-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .withdrawal-history-entry-title {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+
+    .withdrawal-history-icon {
+      display: grid;
+      flex: 0 0 2.75rem;
+      width: 2.75rem;
+      height: 2.75rem;
+      place-items: center;
+      border-radius: 0.65rem;
+      background: rgba(120, 170, 255, 0.14);
+      color: var(--account-accent);
+      font-size: 1.35rem;
+    }
+
+    .withdrawal-history-entry-label,
+    .withdrawal-history-detail-label {
+      display: block;
+      margin: 0 0 0.25rem;
+      color: var(--account-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .withdrawal-history-amount {
+      margin: 0;
+      color: var(--account-text);
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .withdrawal-history-status {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.75rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .withdrawal-history-status-pending {
+      border-color: #7a5925;
+      background: #3a2d17;
+      color: #ffe0a3;
+    }
+
+    .withdrawal-history-status-approved {
+      border-color: #246044;
+      background: #153b2a;
+      color: #a7f3c5;
+    }
+
+    .withdrawal-history-status-declined {
+      border-color: #71343f;
+      background: #3b2028;
+      color: #ffc7c7;
+    }
+
+    .withdrawal-history-decision {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: -0.75rem 0 1rem 3.6rem;
+      color: var(--account-muted);
+      font-size: 0.9rem;
+    }
+
+    .withdrawal-history-decision time {
+      color: var(--account-text);
+      font-weight: 600;
+    }
+
+    .withdrawal-history-wallet {
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--account-border);
+    }
+
+    .withdrawal-history-wallet-value {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--account-muted);
+      font-family: monospace;
+      font-size: 0.85rem;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .withdrawal-history-empty {
+      padding: 2.5rem 1rem;
+      border: 1px dashed var(--account-border);
+      border-radius: 0.75rem;
+      text-align: center;
+    }
+
+    .withdrawal-history-empty-icon {
+      margin-bottom: 0.75rem;
+      color: var(--account-muted);
+      font-size: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .withdrawal-history-entry {
+        padding: 0.75rem 1rem;
+      }
+
+      .withdrawal-history-entry-header {
+        align-items: center;
+        margin-bottom: 0.65rem;
+      }
+
+      .withdrawal-history-icon {
+        flex-basis: 2.25rem;
+        width: 2.25rem;
+        height: 2.25rem;
+        font-size: 1.1rem;
+      }
+
+      .withdrawal-history-decision {
+        margin: -0.3rem 0 0.65rem 3.1rem;
+      }
+
+      .withdrawal-history-wallet {
+        display: block;
+        padding-top: 0.65rem;
+      }
+
+      .withdrawal-history-wallet-value {
+        padding: 0.45rem 0.65rem;
+        line-height: 1.25;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .withdrawal-history-entry {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.8fr);
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .withdrawal-history-entry-header {
+        min-width: 0;
+        margin-bottom: 0;
+      }
+
+      .withdrawal-history-decision {
+        min-width: 0;
+        margin: 0;
+        white-space: nowrap;
+      }
+
+      .withdrawal-history-wallet {
+        min-width: 0;
+        display: block;
+        padding: 0.5rem 0 0.5rem 1rem;
+        border-top: 0;
+        border-left: 1px solid var(--account-border);
+      }
+
+      .withdrawal-history-wallet-value {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 479.98px) {
+      .withdrawal-history-entry {
+        padding: 1rem;
+      }
+
+      .withdrawal-history-entry-header {
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+      }
+
+      .withdrawal-history-decision {
+        margin-left: 0;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .body-wrapper > .container-fluid.withdrawal-history-page {
+        padding-right: 8px;
+        padding-left: 8px;
+      }
+
+      .withdrawal-history-page .card-body {
+        padding: 1rem 0.75rem;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .withdrawal-history-heading {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .withdrawal-history-heading .btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -57,59 +318,63 @@
         </nav>
       </header>
       <!--  Header End -->
-      <div class="container-fluid">
+      <div class="container-fluid withdrawal-history-page">
         <%- include('partials/messages') %>
-        <div class="row">
-          <div class="col-md-12 grid-margin">
-            <div class="row">
-              <div class="col-12 col-xl-8 mb-4 mb-xl-0">
-                <h3 class="font-weight-bold text-dark">Withdrawal history</h3>
-                <h6 class="font-weight-normal mb-0 text-dark">Track your withdrawal requests and their review status.</h6>
-              </div>
-           
-            </div>
+        <div class="withdrawal-history-heading">
+          <div>
+            <div class="withdrawal-history-eyebrow">Account activity</div>
+            <h2 class="h3 fw-bold mb-1 text-dark">Withdrawal history</h2>
+            <p class="mb-0 text-muted">View each withdrawal amount, wallet destination, and decision time.</p>
           </div>
+          <a href="/withdrawal" class="btn btn-primary">
+            <i class="ti ti-plus me-1" aria-hidden="true"></i>New withdrawal
+          </a>
         </div>
-        <div class="col-lg-12 grid-margin stretch-card mt-3">
+        <div class="withdrawal-history-section grid-margin stretch-card">
           <div class="card">
             <div class="card-body">
-              <h4 class="card-title text-dark">Withdrawal requests</h4>
-              <div class="table-responsive">
-                <table id="withdrawalHistoryTable" class="table table-striped align-middle text-dark">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Amount</th>
-                      <th>Method / Network</th>
-                      <th>Wallet Address</th>
-                      <th>Status</th>
-                      <th>Reviewed</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <% if (withdrawals && withdrawals.length) { %>
-                      <% withdrawals.forEach(function(withdrawal) { %>
-                        <tr>
-                          <td><%= new Date(withdrawal.createdAt).toLocaleString() %></td>
-                          <td class="fw-semibold">$<%= withdrawal.amount.toFixed(2) %></td>
-                          <td><%= withdrawal.method %></td>
-                          <td class="text-break"><%= withdrawal.walletAddress %></td>
-                          <td>
-                            <span class="badge <%= withdrawal.status === 'approved' ? 'bg-success' : withdrawal.status === 'declined' ? 'bg-danger' : 'bg-warning text-dark' %>">
-                              <%= withdrawal.status.charAt(0).toUpperCase() + withdrawal.status.slice(1) %>
-                            </span>
-                          </td>
-                          <td><%= withdrawal.reviewedAt ? new Date(withdrawal.reviewedAt).toLocaleString() : '-' %></td>
-                        </tr>
-                      <% }); %>
-                    <% } else { %>
-                      <tr>
-                        <td colspan="6" class="text-center text-muted">No withdrawal requests yet.</td>
-                      </tr>
-                    <% } %>
-                  </tbody>
-                </table>
+              <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3">
+                <div>
+                  <h4 class="card-title mb-1 text-dark">Your requests</h4>
+                  <p class="small text-muted mb-0"><%= withdrawals ? withdrawals.length : 0 %> withdrawal request<%= withdrawals && withdrawals.length === 1 ? '' : 's' %></p>
+                </div>
               </div>
+              <% if (withdrawals && withdrawals.length) { %>
+                <div class="withdrawal-history-list" role="list" aria-label="Withdrawal requests">
+                  <% withdrawals.forEach(function(withdrawal) { %>
+                    <article class="withdrawal-history-entry" role="listitem">
+                      <div class="withdrawal-history-entry-header">
+                        <div class="withdrawal-history-entry-title">
+                          <span class="withdrawal-history-icon" aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span>
+                          <div>
+                            <span class="withdrawal-history-entry-label">Withdrawal amount</span>
+                            <h5 class="withdrawal-history-amount">$<%= withdrawal.amount.toFixed(2) %> <small class="text-muted fw-normal">USD</small></h5>
+                          </div>
+                        </div>
+                        <span class="withdrawal-history-status withdrawal-history-status-<%= withdrawal.status %>">
+                          <i class="ti <%= withdrawal.status === 'approved' ? 'ti-circle-check' : withdrawal.status === 'declined' ? 'ti-circle-x' : 'ti-clock' %>" aria-hidden="true"></i>
+                          <%= withdrawal.status === 'pending' ? 'Pending review' : withdrawal.status === 'declined' ? 'Unsuccessful' : 'Successful' %>
+                        </span>
+                      </div>
+                      <% if ((withdrawal.status === 'approved' || withdrawal.status === 'declined') && withdrawal.reviewedAt) { %>
+                        <div class="withdrawal-history-decision">
+                          <i class="ti ti-clock" aria-hidden="true"></i>
+                          <time datetime="<%= new Date(withdrawal.reviewedAt).toISOString() %>"><%= new Date(withdrawal.reviewedAt).toLocaleString() %></time>
+                        </div>
+                      <% } %>
+                      <div class="withdrawal-history-wallet">
+                        <span class="withdrawal-history-wallet-value"><%= withdrawal.walletAddress %></span>
+                      </div>
+                    </article>
+                  <% }); %>
+                </div>
+              <% } else { %>
+                <div class="withdrawal-history-empty">
+                  <div class="withdrawal-history-empty-icon" aria-hidden="true"><i class="ti ti-receipt-off"></i></div>
+                  <h5 class="text-dark">No withdrawal history yet</h5>
+                  <p class="text-muted mb-0">Your submitted withdrawal requests will appear here.</p>
+                </div>
+              <% } %>
           </div>
         </div>
       </div>

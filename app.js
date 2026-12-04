@@ -1,7 +1,9 @@
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+
 const express = require('express');
 const expressLayouts = require('express-ejs-layouts');
 const mongoose = require('mongoose');
-const path = require('path');
 const passport = require('passport');
 const flash = require('connect-flash');
 const session = require('express-session');
@@ -14,6 +16,9 @@ require('./config/passport')(passport);
 
 // DB Config
 const db = require('./config/keys').mongoURI;
+if (!db) {
+  throw new Error('MONGO_URI environment variable must be set.');
+}
 
 // Connect to MongoDB
 mongoose

@@ -84,20 +84,8 @@
                       <div class="col-12">
                         <div >
                           <img src="/trx.png" alt="" class="d-block mb-4" width="300px"  height="300px">
-                          <div class="form-group">
-                            <input
-                              type="text"
-                              spellcheck="false"
-                              id="address"
-                              name="address"
-                              class="form-control"
-                              value="TMgFiB173UHKmJUv7p1yAYD57eCCeiQVow"
-                              style="opacity: 0; margin-bottom: -4px;"
-                            />
-                          </div>
-                          <p class="font-weight-bold d-block" style="color: black;" >TMgFiB173UHKmJUv7p1yAYD57eCCeiQVow</p>
-                          <p class="font-weight-bold text-primary">Transmit Payment to the USDT(TRC20) wallet Address above to complete  transaction.</p>
-                          <span><button type="button" class="btn text-uppercase font-weight-bold text-light bg-primary py-2 mb-5" id="copy">copy Address</button></span>
+                          <%- include('partials/payment-wallet-address', { walletAddress: 'TMgFiB173UHKmJUv7p1yAYD57eCCeiQVow' }) %>
+                          <p class="font-weight-bold text-primary"><%= paymentMethod === 'TRON (TRX)' ? 'Send native TRX on the Tron network to the wallet address above. Do not send USDT to this option.' : 'Send USDT on the TRC20 network to the wallet address above. Do not send TRX to this option.' %></p>
                       </div>
                     </div>
                   </div>
@@ -136,20 +124,6 @@
     
     setInterval(counting, 1000);
         
-    
-    copy = document.getElementById("copy");
-    var copyText = document.getElementById("address");
-    copy.addEventListener("click", () =>
-     {
-        copyText.select();
-        document.execCommand("copy")
-      }
-    
-    )
-    
-    copyText.addEventListener("click", (e)=>{
-        e.preventDefault();
-    })
     
     //  show the correct thing when  user tries to withdraw
     let balance = document.getElementById('balance-amt');

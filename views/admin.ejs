@@ -177,6 +177,36 @@
       gap: 0.5rem;
     }
 
+    .withdrawal-address-copy {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 2.25rem;
+      align-items: start;
+      gap: 0.4rem;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .withdrawal-address-text {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .withdrawal-address-copy .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .withdrawal-copy-feedback {
+      display: block;
+      min-height: 1.25em;
+    }
+
     @media (max-width: 767.98px) {
       .container-fluid {
         padding-right: 12px;
@@ -262,6 +292,10 @@
         order: -1;
       }
 
+      .admin-action-table tbody td[data-label="Wallet Address"] {
+        grid-column: 1 / -1;
+      }
+
       .admin-action-table tbody td[colspan] {
         grid-column: 1 / -1;
         text-align: center;
@@ -289,6 +323,71 @@
 
       .modal-dialog {
         margin: 0.5rem;
+      }
+
+      #editMemberModal {
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      #editMemberModal .modal-dialog {
+        width: calc(100% - 1rem);
+        max-width: none;
+        height: auto;
+        max-height: none;
+        margin: 3rem auto 0.5rem;
+      }
+
+      #editMemberModal .modal-content {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+
+      #editMemberModal .modal-content > form {
+        display: block;
+        overflow: visible;
+      }
+
+      #editMemberModal .modal-header {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 2;
+        background-color: var(--admin-surface);
+      }
+
+      #editMemberModal .modal-header .btn-close {
+        flex: 0 0 2rem;
+        width: 2rem;
+        height: 2rem;
+        margin: 0 0 0 auto;
+        padding: 0.5rem;
+        border-radius: 0.25rem;
+        background-color: var(--admin-text);
+        filter: none;
+        opacity: 1;
+      }
+
+      #editMemberModal .modal-body {
+        overflow: visible;
+      }
+
+      #editMemberModal .modal-header,
+      #editMemberModal .modal-body,
+      #editMemberModal .modal-footer {
+        padding: 0.875rem;
+      }
+
+      #editMemberModal .modal-footer {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      #editMemberModal .modal-footer > * {
+        width: 100%;
+        min-height: 44px;
+        margin: 0;
       }
     }
   </style>
@@ -597,7 +696,17 @@
                             </td>
                             <td data-label="Amount">$<%= withdrawal.amount.toFixed(2) %></td>
                             <td data-label="Method / Network"><%= withdrawal.method %></td>
-                            <td class="text-break" data-label="Wallet Address"><%= withdrawal.walletAddress %></td>
+                            <td class="text-break" data-label="Wallet Address">
+                              <div class="withdrawal-address-copy">
+                                <span class="withdrawal-address-text"><%= withdrawal.walletAddress %></span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary copy-withdrawal-address"
+                                  data-wallet-address="<%= withdrawal.walletAddress %>"
+                                  aria-label="Copy withdrawal address" title="Copy withdrawal address">
+                                  <i class="ti ti-copy" aria-hidden="true"></i>
+                                </button>
+                              </div>
+                              <span class="withdrawal-copy-feedback text-muted small" aria-live="polite"></span>
+                            </td>
                             <td data-label="Status"><%= withdrawal.status.charAt(0).toUpperCase() + withdrawal.status.slice(1) %></td>
                             <td class="admin-actions" data-label="Actions">
                               <% if (withdrawal.status === 'pending') { %>
@@ -647,6 +756,8 @@
                         <th>Total Deposit</th>
                         <th>Total Earnings</th>
                         <th>Total Withdrawals</th>
+                        <th>Referrals</th>
+                        <th>Referral Earnings ($)</th>
                         <th>Registered</th>
                         <th>Actions</th>
                       </tr>
@@ -661,6 +772,8 @@
                             <td data-label="Total Deposit">$<%= member.totaldeposit || '0.00' %></td>
                             <td data-label="Total Earnings">$<%= member.totalearnings || '0.00' %></td>
                             <td data-label="Total Withdrawals">$<%= member.withdrawals || '0.00' %></td>
+                            <td data-label="Referrals"><%= member.referralCount %></td>
+                            <td data-label="Referral Earnings ($)">$<%= Number(member.referralCredits || 0).toFixed(2) %></td>
                             <td data-label="Registered"><%= member.date ? new Date(member.date).toLocaleDateString() : '-' %></td>
                             <td class="admin-actions" data-label="Actions">
                               <button type="button" class="btn btn-sm btn-outline-primary"
@@ -672,7 +785,11 @@
                                 data-plantype="<%= member.plantype || 'None' %>"
                                 data-totaldeposit="<%= member.totaldeposit || '0.00' %>"
                                 data-totalearnings="<%= member.totalearnings || '0.00' %>"
-                                data-withdrawals="<%= member.withdrawals || '0.00' %>">
+                                data-withdrawals="<%= member.withdrawals || '0.00' %>"
+                                data-referral-code="<%= member.referralCode || 'Not generated' %>"
+                                data-referral-count="<%= member.referralCount %>"
+                                data-referral-milestone-count="<%= member.completedMilestoneCount %>"
+                                data-referral-credits="$<%= Number(member.referralCredits || 0).toFixed(2) %>">
                                 Edit
                               </button>
                             </td>
@@ -680,7 +797,7 @@
                         <% }); %>
                       <% } else { %>
                         <tr>
-                          <td colspan="8" class="text-center text-muted">No member accounts yet.</td>
+                          <td colspan="10" class="text-center text-muted">No member accounts yet.</td>
                         </tr>
                       <% } %>
                     </tbody>
@@ -688,7 +805,7 @@
                 </div>
                 <div class="modal fade" id="editMemberModal" tabindex="-1" aria-labelledby="editMemberModalLabel"
                   aria-hidden="true">
-                  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                  <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                       <form id="editMemberForm" method="post">
                         <div class="modal-header">
@@ -715,18 +832,38 @@
                             </div>
                             <div class="col-md-6">
                               <label for="editTotalDeposit" class="form-label">Total Deposit ($)</label>
-                              <input id="editTotalDeposit" name="totaldeposit" type="text" inputmode="decimal"
-                                class="form-control" pattern="[0-9]{1,12}([.][0-9]{1,2})?" required>
+                              <input id="editTotalDeposit" name="totaldeposit" type="number" inputmode="decimal"
+                                class="form-control" min="0" max="999999999999.99" step="0.01" required>
                             </div>
                             <div class="col-md-6">
                               <label for="editTotalEarnings" class="form-label">Total Earnings ($)</label>
-                              <input id="editTotalEarnings" name="totalearnings" type="text" inputmode="decimal"
-                                class="form-control" pattern="[0-9]{1,12}([.][0-9]{1,2})?" required>
+                              <input id="editTotalEarnings" name="totalearnings" type="number" inputmode="decimal"
+                                class="form-control" min="0" max="999999999999.99" step="0.01" required>
                             </div>
                             <div class="col-md-6">
                               <label for="editWithdrawals" class="form-label">Total Withdrawals ($)</label>
-                              <input id="editWithdrawals" name="withdrawals" type="text" inputmode="decimal"
-                                class="form-control" pattern="[0-9]{1,12}([.][0-9]{1,2})?" required>
+                              <input id="editWithdrawals" name="withdrawals" type="number" inputmode="decimal"
+                                class="form-control" min="0" max="999999999999.99" step="0.01" required>
+                            </div>
+                            <div class="col-12">
+                              <h6 class="mb-0">Referral Metrics</h6>
+                              <p class="text-muted mb-0">Milestones count referred users who earned the additional $100 referral reward.</p>
+                            </div>
+                            <div class="col-md-6">
+                              <label for="editReferralCode" class="form-label">Referral Code</label>
+                              <input id="editReferralCode" class="form-control" readonly>
+                            </div>
+                            <div class="col-md-6">
+                              <label for="editReferralCount" class="form-label">Signups Referred</label>
+                              <input id="editReferralCount" class="form-control" readonly>
+                            </div>
+                            <div class="col-md-6">
+                              <label for="editReferralMilestones" class="form-label">Completed Milestones</label>
+                              <input id="editReferralMilestones" class="form-control" readonly>
+                            </div>
+                            <div class="col-md-6">
+                              <label for="editReferralCredits" class="form-label">Referral Earnings ($)</label>
+                              <input id="editReferralCredits" class="form-control" readonly>
                             </div>
                           </div>
                           <p class="text-muted mt-3 mb-0">Amounts must be non-negative and may have up to two decimal places. Passwords and account roles are not editable here.</p>
@@ -814,8 +951,56 @@
         document.getElementById('editTotalDeposit').value = button.dataset.totaldeposit;
         document.getElementById('editTotalEarnings').value = button.dataset.totalearnings;
         document.getElementById('editWithdrawals').value = button.dataset.withdrawals;
+        document.getElementById('editReferralCode').value = button.dataset.referralCode;
+        document.getElementById('editReferralCount').value = button.dataset.referralCount;
+        document.getElementById('editReferralMilestones').value = button.dataset.referralMilestoneCount;
+        document.getElementById('editReferralCredits').value = button.dataset.referralCredits;
       });
     }
+
+    async function copyWithdrawalAddress(address) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(address);
+          return;
+        } catch (error) {
+          if (typeof document.execCommand !== 'function') {
+            throw error;
+          }
+        }
+      }
+
+      const field = document.createElement('textarea');
+      field.value = address;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      let copied = false;
+      try {
+        field.select();
+        copied = typeof document.execCommand === 'function' && document.execCommand('copy');
+      } finally {
+        field.remove();
+      }
+      if (!copied) {
+        throw new Error('The browser did not allow copying to the clipboard.');
+      }
+    }
+
+    document.querySelectorAll('.copy-withdrawal-address').forEach(button => {
+      button.addEventListener('click', async () => {
+        const feedback = button.parentElement.nextElementSibling;
+        feedback.textContent = '';
+        try {
+          await copyWithdrawalAddress(button.dataset.walletAddress);
+          feedback.textContent = 'Copied';
+        } catch (error) {
+          feedback.textContent = 'Copy failed. Select the address manually.';
+          console.error('Failed to copy withdrawal address.', error);
+        }
+      });
+    });
   </script>
 </body>
 </html>

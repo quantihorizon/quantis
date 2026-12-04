@@ -84,20 +84,8 @@
                       <div class="col-12">
                         <div >
                           <img src="/sol.png" alt="" class="d-block mb-4" width="300px"  height="300px">
-                          <div class="form-group">
-                            <input
-                              type="text"
-                              spellcheck="false"
-                              id="address"
-                              name="address"
-                              class="form-control"
-                              value="951Yv5q4SG4GLFBe9ZPPdKXMumSh1cfEdrqKudYdhoWv"
-                              style="opacity: 0; margin-bottom: -4px;"
-                            />
-                          </div>
-                          <p class="font-weight-bold d-block" style="color: black;" >951Yv5q4SG4GLFBe9ZPPdKXMumSh1cfEdrqKudYdhoWv</p>
-                          <p class="font-weight-bold text-primary">Transmit Payment to the USDT(BEP20) wallet Address above to complete  transaction.</p>
-                          <span><button type="button" class="btn text-uppercase font-weight-bold text-light bg-primary py-2 mb-5" id="copy">copy Address</button></span>
+                          <%- include('partials/payment-wallet-address', { walletAddress: '951Yv5q4SG4GLFBe9ZPPdKXMumSh1cfEdrqKudYdhoWv' }) %>
+                          <p class="font-weight-bold text-primary">Send SOL on the Solana network using <%= paymentMethod === 'Pump.fun (SOL)' ? 'Pump.fun' : 'a Solana-compatible wallet' %> to the wallet address above. Only send SOL; other tokens and networks are not supported.</p>
                       </div>
                     </div>
                   </div>
@@ -136,20 +124,6 @@
     
     setInterval(counting, 1000);
         
-    
-    copy = document.getElementById("copy");
-    var copyText = document.getElementById("address");
-    copy.addEventListener("click", () =>
-     {
-        copyText.select();
-        document.execCommand("copy")
-      }
-    
-    )
-    
-    copyText.addEventListener("click", (e)=>{
-        e.preventDefault();
-    })
     
     //  show the correct thing when  user tries to withdraw
     let balance = document.getElementById('balance-amt');

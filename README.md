@@ -6,21 +6,25 @@ This is a user login and registration app using Node.js, Express, Passport, Mong
 
 ### Usage
 
-```sh
-$ npm install
-```
+Install dependencies:
 
 ```sh
-$ npm start
-# Or run with Nodemon
-$ npm run dev
+npm install
+```
+
+Copy `.env.example` to `.env` and replace `MONGO_URI` with your MongoDB connection string. Referral links use `https://quantishorizon.com` by default; set `APP_URL` in `.env` to override the public base URL. The app loads `.env` automatically when it starts.
+
+```sh
+cp .env.example .env
+npm start
+# Or use: npm run dev
 
 # Visit http://localhost:5000
 ```
 
 ### MongoDB
 
-Open "config/keys.js" and add your MongoDB URI, local or Atlas
+Configure `MONGO_URI` with your MongoDB URI (local or Atlas). Do not commit `.env` or store database credentials in source code.
 # vine
 # vine
 # ventprise

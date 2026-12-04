@@ -10,7 +10,7 @@ const WithdrawalSchema = new mongoose.Schema({
   amount: {
     type: Number,
     required: true,
-    min: 50
+    min: 0.01
   },
   method: {
     type: String,

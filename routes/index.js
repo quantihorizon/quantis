@@ -1,11 +1,13 @@
 const express = require('express');
 const router = express.Router();
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 const { ensureAuthenticated, ensureAdmin, forwardAuthenticated } = require('../config/auth');
 const User = require('../models/User');
 const AccountRequest = require('../models/AccountRequest');
 const Withdrawal = require('../models/Withdrawal');
 const Contact = require('../models/Contact');
+const { isValidWithdrawalWallet } = require('../wallet-validation');
 const geoip = require('geoip-lite');
 const { getCountries, getCountryCallingCode } = require('libphonenumber-js');
 
@@ -24,8 +26,10 @@ const supportedPaymentMethods = [
   'Bitcoin (BTC)',
   'Ethereum (ETH)',
   'Solana (SOL)',
+  'Pump.fun (SOL)',
   'USDT (ERC20)',
   'USDT (TRC20)',
+  'TRON (TRX)',
   'USDT (BEP20)'
 ];
 
@@ -52,7 +56,8 @@ function renderPaymentPage(view, paymentMethod) {
     }
     return res.render(view, {
       user: req.user,
-      accountRequestDraft: req.session.accountRequestDraft || null
+      accountRequestDraft: req.session.accountRequestDraft || null,
+      paymentMethod
     });
   };
 }
@@ -138,7 +143,7 @@ async function renderAdminPage(req, res, next, page) {
         ? User.find({
             $or: [{ accountType: 'user' }, { accountType: { $exists: false } }]
           })
-            .select('first_name last_name email totaldeposit totalearnings withdrawals plantype date')
+              .select('first_name last_name email totaldeposit totalearnings withdrawals plantype date referralCode referralCredits')
             .sort({ date: -1 })
             .exec()
         : Promise.resolve([]),
@@ -159,6 +164,38 @@ async function renderAdminPage(req, res, next, page) {
         : Promise.resolve([])
     ]);
 
+    const referralMetrics = page === 'members' && memberAccountsList.length
+      ? await User.aggregate([
+          {
+            $match: {
+              referredBy: { $in: memberAccountsList.map(member => member._id) }
+            }
+          },
+          {
+            $group: {
+              _id: '$referredBy',
+              referralCount: { $sum: 1 },
+              completedMilestoneCount: {
+                $sum: {
+                  $cond: [{ $eq: ['$referralMilestoneRewarded', true] }, 1, 0]
+                }
+              }
+            }
+          }
+        ]).exec()
+      : [];
+    const referralMetricsByMember = new Map(
+      referralMetrics.map(metrics => [String(metrics._id), metrics])
+    );
+    const membersWithReferralMetrics = memberAccountsList.map(member => {
+      const metrics = referralMetricsByMember.get(String(member._id));
+      return {
+        ...member.toObject(),
+        referralCount: metrics ? metrics.referralCount : 0,
+        completedMilestoneCount: metrics ? metrics.completedMilestoneCount : 0
+      };
+    });
+
     return res.render('admin', {
       layout: false,
       user: req.user,
@@ -175,7 +212,7 @@ async function renderAdminPage(req, res, next, page) {
         earnings: formatCurrencyAmount(platformBalance.totalEarnings),
         withdrawals: formatCurrencyAmount(platformBalance.totalWithdrawals)
       },
-      memberAccountsList,
+      memberAccountsList: membersWithReferralMetrics,
       contacts,
       withdrawals,
       accountRequests
@@ -332,6 +369,17 @@ router.post('/admin/account-requests/:requestId/status', ensureAuthenticated, en
           }
           member.plantype = reviewedRequest.plan;
         }
+        if (member.referredBy && !member.referralMilestoneRewarded) {
+          const rewardResult = await User.updateOne(
+            { _id: member.referredBy },
+            { $inc: { referralCredits: 100 } },
+            { session }
+          ).exec();
+          if (rewardResult.n !== 1) {
+            throw new Error('Cannot credit the referring account for the approved request.');
+          }
+          member.referralMilestoneRewarded = true;
+        }
         await member.save({ session });
       });
     } finally {
@@ -426,11 +474,21 @@ router.post('/admin/users/:userId', ensureAuthenticated, ensureAdmin, async (req
     next(error);
   }
 });
-router.get('/profile', ensureAuthenticated, (req, res) =>
-  res.render('profile', {
-    user: req.user
-  })
-);
+router.get('/profile', ensureAuthenticated, async (req, res, next) => {
+  try {
+    if (!req.user.referralCode) {
+      req.user.referralCode = crypto.randomBytes(12).toString('hex');
+      await req.user.save();
+    }
+    const appUrl = String(process.env.APP_URL || 'https://quantishorizon.com').replace(/\/+$/, '');
+    return res.render('profile', {
+      user: req.user,
+      referralUrl: `${appUrl}/users/register?ref=${encodeURIComponent(req.user.referralCode)}`
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
 router.get('/invest', ensureAuthenticated, (req, res) =>
   res.render('invest', {
     user: req.user
@@ -479,6 +537,11 @@ router.get('/withdrawal', ensureAuthenticated, (req, res) =>
     user: req.user
   })
 );
+router.post('/validate-withdrawal-wallet', ensureAuthenticated, ensureMember, (req, res) => {
+  const method = String(req.body.method || '').trim();
+  const walletAddress = String(req.body.walletAddress || '').trim();
+  return res.json({ valid: isValidWithdrawalWallet(method, walletAddress) });
+});
 router.post('/withdrawal', ensureAuthenticated, async (req, res, next) => {
   try {
     const amountInput = String(req.body.amount || '').trim();
@@ -487,16 +550,16 @@ router.post('/withdrawal', ensureAuthenticated, async (req, res, next) => {
     const amount = Number(amountInput);
     const allowedMethods = ['Bitcoin (BTC)', 'Ethereum (ETH)', 'USDT (TRC20)'];
 
-    if (!/^\d+(?:\.\d{1,2})?$/.test(amountInput) || !Number.isFinite(amount) || amount < 50) {
-      req.flash('error_msg', 'Enter a valid withdrawal amount of at least $50.');
+    if (!/^\d+(?:\.\d{1,2})?$/.test(amountInput) || !Number.isFinite(amount) || amount <= 0) {
+      req.flash('error_msg', 'Enter a valid withdrawal amount greater than zero.');
       return res.redirect('/withdrawal');
     }
     if (!allowedMethods.includes(method)) {
       req.flash('error_msg', 'Select a supported withdrawal method.');
       return res.redirect('/withdrawal');
     }
-    if (!walletAddress || walletAddress.length > 200) {
-      req.flash('error_msg', 'Enter a valid wallet address (maximum 200 characters).');
+    if (!isValidWithdrawalWallet(method, walletAddress)) {
+      req.flash('error_msg', 'Enter a valid wallet address for the selected network.');
       return res.redirect('/withdrawal');
     }
     if (req.body.terms !== 'on') {
@@ -511,7 +574,7 @@ router.post('/withdrawal', ensureAuthenticated, async (req, res, next) => {
       walletAddress
     });
 
-    req.flash('success_msg', 'Your withdrawal request has been submitted for review.');
+    req.flash('success_msg', 'Your withdrawal request has been submitted.');
     return res.redirect('/withdrawal');
   } catch (error) {
     next(error);
@@ -641,8 +704,10 @@ router.get('/select-coin-19843667164', ensureAuthenticated, (req, res) =>
 router.get('/bit-pay', ensureAuthenticated, renderPaymentPage('bitpay', 'Bitcoin (BTC)'));
 router.get('/ether-pay', ensureAuthenticated, renderPaymentPage('etherpay', 'Ethereum (ETH)'));
 router.get('/tron-pay', ensureAuthenticated, renderPaymentPage('tronpay', 'USDT (TRC20)'));
+router.get('/trx-pay', ensureAuthenticated, renderPaymentPage('tronpay', 'TRON (TRX)'));
 router.get('/binance-pay', ensureAuthenticated, renderPaymentPage('binance', 'USDT (BEP20)'));
 router.get('/sol-pay', ensureAuthenticated, renderPaymentPage('solpay', 'Solana (SOL)'));
+router.get('/pumpfun-pay', ensureAuthenticated, renderPaymentPage('solpay', 'Pump.fun (SOL)'));
 
 
 

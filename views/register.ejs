@@ -39,6 +39,10 @@
                     <label for="exampleInputEmail1" class="form-label text-white">Email Address</label>
                     <input type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Type your email adress" name="email">
                   </div>
+                  <div class="mb-3">
+                    <label for="referralCode" class="form-label text-white">Referral Code (optional)</label>
+                    <input type="text" class="form-control" id="referralCode" name="referralCode" value="<%= typeof referralCode !== 'undefined' ? referralCode : '' %>">
+                  </div>
                   <div class="mb-4">
                     <label for="exampleInputPassword1" class="form-label text-white">Password</label>
                     <input type="password" class="form-control" id="exampleInputPassword1" name="password">

@@ -27,8 +27,10 @@ const AccountRequestSchema = new mongoose.Schema({
       'Bitcoin (BTC)',
       'Ethereum (ETH)',
       'Solana (SOL)',
+      'Pump.fun (SOL)',
       'USDT (ERC20)',
       'USDT (TRC20)',
+      'TRON (TRX)',
       'USDT (BEP20)'
     ],
     required: true

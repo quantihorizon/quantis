@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const UserSchema = new mongoose.Schema({
-first_name: {
+  first_name: {
     type: String,
     required: true
   },
@@ -38,7 +38,26 @@ first_name: {
     type: String,
     default: 'None'
   },
-  
+  referralCode: {
+    type: String,
+    unique: true,
+    sparse: true
+  },
+  referredBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    index: true,
+    default: null
+  },
+  referralCredits: {
+    type: Number,
+    min: 0,
+    default: 0
+  },
+  referralMilestoneRewarded: {
+    type: Boolean,
+    default: false
+  },
   date: {
     type: Date,
     default: Date.now

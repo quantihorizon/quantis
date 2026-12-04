@@ -101,6 +101,46 @@
       background-color: var(--dashboard-surface-raised);
     }
 
+    .sidebar-link.active {
+      color: #fff !important;
+      background-color: #294b78 !important;
+      box-shadow: inset 3px 0 0 #a9ccff;
+      font-weight: 600;
+    }
+
+    .sidebar-link.active i {
+      color: #fff !important;
+    }
+
+    .sidebar-link:focus-visible {
+      outline: 2px solid #a9ccff;
+      outline-offset: 2px;
+    }
+
+    .profile-menu-toggle {
+      display: inline-flex !important;
+      width: 44px;
+      height: 44px;
+      padding: 0 !important;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .profile-menu-toggle.nav-icon-hover:hover::before {
+      background-color: rgba(120, 170, 255, 0.2);
+    }
+
+    .profile-menu-toggle[aria-expanded="true"] {
+      background-color: rgba(120, 170, 255, 0.2);
+    }
+
+    .profile-menu-toggle:focus-visible {
+      outline: 2px solid #a9ccff;
+      outline-offset: 2px;
+    }
+
     .dropdown-item {
       color: var(--dashboard-text);
     }
@@ -166,8 +206,8 @@
           <div class="navbar-collapse justify-content-end px-0" id="navbarNav">
             <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-end">
               <li class="nav-item dropdown">
-                <a class="nav-link nav-icon-hover" href="javascript:void(0)" id="drop2" data-bs-toggle="dropdown"
-                  aria-expanded="false">
+                <a class="nav-link nav-icon-hover profile-menu-toggle" href="javascript:void(0)" id="drop2" data-bs-toggle="dropdown"
+                  aria-expanded="false" aria-label="Account menu">
                   <img src="../assets/images/profile/user.png" alt="" width="35" height="35" class="rounded-circle">
                 </a>
                 <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
@@ -319,6 +359,22 @@
                  
                 </div>
               </div>
+              <% if (Number(user.referralCredits || 0) > 0) { %>
+                <div class="col-lg-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="row align-items-start">
+                        <div class="col-12">
+                          <h5 class="card-title mb-1 fw-semibold">Referral Balance</h5>
+                          <p class="text-dark mb-9 fs-3 mb-0">Referral rewards earned</p>
+                          <h4 class="fw-semibold mb-3">$<%= Number(user.referralCredits).toFixed(2) %></h4>
+                          <a href="/profile" class="small">Referral details</a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% } %>
             </div>
           </div>
         </div>

@@ -64,7 +64,7 @@
                       <div class="mb-3">
                         <label for="withdrawalAmount" class="form-label text-dark">Withdrawal Amount (USD)</label>
                         <input type="number" class="form-control text-dark" id="withdrawalAmount" name="amount"
-                          placeholder="Enter amount" min="50" step="0.01" required>
+                          placeholder="Enter amount" min="0.01" step="0.01" required>
                       </div>
                       <div class="mb-3">
                         <label for="withdrawalMethod" class="form-label">Withdrawal Method / Network</label>
@@ -77,7 +77,10 @@
                       <div class="mb-3">
                         <label for="withdrawalWallet" class="form-label">Withdrawal Wallet Address</label>
                         <input type="text" class="form-control text-dark" name="walletAddress" id="withdrawalWallet"
-                          placeholder="eg: 1N52wHoVR79PMDishab2XmRHsbekCdGquK" maxlength="200" required>
+                          placeholder="Enter an address for the selected network" maxlength="200" autocomplete="off"
+                          autocapitalize="off" spellcheck="false" aria-describedby="walletValidationHelp walletValidationFeedback" required>
+                        <div id="walletValidationHelp" class="form-text">Please use the correct address format for the selected network.</div>
+                        <div id="walletValidationFeedback" class="small mt-1" role="status" aria-live="polite"></div>
                       </div>
                       <div class="mb-3">
                         <div class="form-check">
@@ -88,7 +91,7 @@
                         </div>
                       </div>
                       <!-- Button triggers modal and populates details -->
-                      <button type="button" class="btn btn-primary mb-3" onclick="openConfirmationModal()">Request Withdrawal</button>
+                      <button type="button" class="btn btn-primary mb-3" id="requestWithdrawalButton" onclick="openConfirmationModal()">Request Withdrawal</button>
                     </form>
                   </div>
                   <div class="col-lg-4">
@@ -97,12 +100,12 @@
                         <h5 class="card-title">Withdrawal Information</h5>
                         <div class="alert alert-warning">
                           <h6 class="alert-heading">Important Notice</h6>
-                          <p>Withdrawals are processed within 24-48 hours. Minimum withdrawal amount is $50.</p>
+                          <p>Withdrawal are sent immediately, arrival time depends on blockchain confirmation timem. <br> <br> No minimum withdrawal amount.</p>
                         </div>
                         <h6 class="fw-semibold">Fee Structure</h6>
                         <ul class="list-unstyled text-dark">
-                          <li class="mb-2">Crypto withdrawals: 1% fee</li>
-                          <li>Processing time: 1-2 business days</li>
+                          <li class="mb-2">Zero withdrawal fees.</li>
+                          <li>Processing time: blockchain confirmation time.</li>
                         </ul>
                       </div>
                     </div>
@@ -151,12 +154,57 @@
   </div>
 
   <script>
-    function openConfirmationModal() {
-      const form = document.getElementById("withdrawalForm");
-      if (!form.reportValidity()) return;
+    const withdrawalForm = document.getElementById('withdrawalForm');
+    const walletInput = document.getElementById('withdrawalWallet');
+    const methodSelect = document.getElementById('withdrawalMethod');
+    const walletValidationFeedback = document.getElementById('walletValidationFeedback');
 
-      populateModal();
-      bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmModal")).show();
+    walletInput.addEventListener('input', () => {
+      walletInput.setCustomValidity('');
+      walletValidationFeedback.textContent = '';
+    });
+    methodSelect.addEventListener('change', () => {
+      walletInput.setCustomValidity('');
+      walletValidationFeedback.textContent = '';
+    });
+
+    async function openConfirmationModal() {
+      if (!withdrawalForm.reportValidity()) return;
+
+      const requestButton = document.getElementById('requestWithdrawalButton');
+      requestButton.disabled = true;
+      walletValidationFeedback.textContent = 'Checking wallet address…';
+      try {
+        const response = await fetch('/validate-withdrawal-wallet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: new URLSearchParams({
+            method: methodSelect.value,
+            walletAddress: walletInput.value
+          })
+        });
+        if (!response.ok) {
+          throw new Error(`Wallet validation failed with status ${response.status}.`);
+        }
+
+        const result = await response.json();
+        if (!result.valid) {
+          walletInput.setCustomValidity('Enter a valid address for the selected network.');
+          walletValidationFeedback.textContent = 'This address does not match the selected network.';
+          walletInput.reportValidity();
+          return;
+        }
+
+        walletInput.setCustomValidity('');
+        walletValidationFeedback.textContent = 'Address format verified. Wallet ownership is not verified.';
+        populateModal();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmModal')).show();
+      } catch (error) {
+        walletValidationFeedback.textContent = 'Could not verify the address. Please try again.';
+        console.error('Withdrawal wallet validation failed.', error);
+      } finally {
+        requestButton.disabled = false;
+      }
     }
 
     function populateModal() {

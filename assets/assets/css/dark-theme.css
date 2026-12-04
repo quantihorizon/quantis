@@ -104,6 +104,22 @@ a:hover,
   background-color: var(--account-surface-raised);
 }
 
+.sidebar-link.active {
+  color: #fff !important;
+  background-color: #294b78 !important;
+  box-shadow: inset 3px 0 0 #a9ccff;
+  font-weight: 600;
+}
+
+.sidebar-link.active i {
+  color: #fff !important;
+}
+
+.sidebar-link:focus-visible {
+  outline: 2px solid #a9ccff;
+  outline-offset: 2px;
+}
+
 .dropdown-item {
   color: var(--account-text);
 }

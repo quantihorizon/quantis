@@ -30,7 +30,7 @@ $(function () {
       }
     });
   
-    element.addClass("active");
+    element.addClass("active").attr("aria-current", "page");
     $("#sidebarnav a").on("click", function (e) {
       if (!$(this).hasClass("active")) {
         // hide any open menus and remove all other classes
